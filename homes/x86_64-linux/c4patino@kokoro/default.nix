@@ -85,9 +85,15 @@ in {
   ];
 
   home = {
-    packages = with pkgs; [
-      inputs.deploy-rs.packages.${system}.default
-    ];
+    
+
+  
+
+  packages = with pkgs; [
+    inputs.deploy-rs.packages.${system}.default
+
+    helix-cli
+  ];
 
     stateVersion = "26.05";
   };
