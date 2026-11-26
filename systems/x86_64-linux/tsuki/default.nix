@@ -32,14 +32,14 @@ in {
 
     services = {
       ci = {
-        #  TODO: re-enable this and switch this module to use the new
-        #  forgejo-runner keys once switching to 26.11
-        # gitea-runner = {
-        #   enable = true;
-        #   runners."default" = {
-        #     capacity = 4;
-        #   };
-        # };
+        forgejo-runner = {
+          enable = true;
+          capacity = 4;
+          connections.default = {
+            url = "https://git.cpatino.com";
+            uuid = "f5092450-c852-470b-9088-3e87df29ea65";
+          };
+        };
         woodpecker.runners.primary = {
           enable = true;
           capacity = 4;
