@@ -10,6 +10,7 @@ mkShell {
   packages = with pkgs; [
     alejandra
     nix-prefetch-scripts
+    prettier
     stylua
   ];
 }
