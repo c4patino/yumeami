@@ -8,11 +8,11 @@ This repository manages Cloudflare Zero Trust, tunnels, DNS, and SSH Access reso
 
 The configuration is split into submodules under `modules/`:
 
-| Module      | Path                 | Contents                                                                                     |
-|-------------|----------------------|----------------------------------------------------------------------------------------------|
-| `dns`       | `modules/dns`        | Zone (`cpatino.com`) and GitHub Pages DNS records (root + www)                               |
-| `tunnel`    | `modules/tunnel`     | `yumeami` cloudflared tunnel and the wildcard `*` DNS record pointing at it                  |
-| `access`    | `modules/access`     | Zero Trust access policies, WARP device profiles/split tunnel, infrastructure targets, SSH apps |
+| Module   | Path             | Contents                                                                                        |
+| -------- | ---------------- | ----------------------------------------------------------------------------------------------- |
+| `dns`    | `modules/dns`    | Zone (`cpatino.com`) and GitHub Pages DNS records (root + www)                                  |
+| `tunnel` | `modules/tunnel` | `yumeami` cloudflared tunnel and the wildcard `*` DNS record pointing at it                     |
+| `access` | `modules/access` | Zero Trust access policies, WARP device profiles/split tunnel, infrastructure targets, SSH apps |
 
 Wiring (root `main.tf`): `tunnel` and `access` consume `module.dns.zone_id`.
 
@@ -28,19 +28,20 @@ Wiring (root `main.tf`): `tunnel` and `access` consume `module.dns.zone_id`.
 
 ## Configuration Variables
 
-| Variable                   | Description                                                                 | Example/Default                          |
-|----------------------------|-----------------------------------------------------------------------------|------------------------------------------|
-| `cloudflare_api_token`     | API token for Cloudflare                                                    | (required)                               |
-| `cloudflare_account_id`    | Cloudflare account ID                                                       | (required)                               |
-| `access_base_domain`       | Base domain for SSH apps (e.g., infra.cpatino.com)                          | `""` (disable Access apps)               |
-| `access_allowed_emails`    | List of emails allowed to access SSH apps                                   | `[]`                                     |
-| `access_allowed_group_ids` | List of Cloudflare Access group IDs allowed                                 | `[]`                                     |
-| `session_duration`         | Access session duration for SSH apps                                        | `"24h"`                                  |
-| `require_warp`             | If true, WARP auth is allowed for SSH apps                                  | `true`                                   |
-| `split_tunnel_cidrs`       | CIDRs included in WARP split tunnel                                         | `["10.0.1.0/24"]`                        |
-| `machines`                 | List of nodes: name, ip, ssh_port, description                              | See below                                |
+| Variable                   | Description                                        | Example/Default            |
+| -------------------------- | -------------------------------------------------- | -------------------------- |
+| `cloudflare_api_token`     | API token for Cloudflare                           | (required)                 |
+| `cloudflare_account_id`    | Cloudflare account ID                              | (required)                 |
+| `access_base_domain`       | Base domain for SSH apps (e.g., infra.cpatino.com) | `""` (disable Access apps) |
+| `access_allowed_emails`    | List of emails allowed to access SSH apps          | `[]`                       |
+| `access_allowed_group_ids` | List of Cloudflare Access group IDs allowed        | `[]`                       |
+| `session_duration`         | Access session duration for SSH apps               | `"24h"`                    |
+| `require_warp`             | If true, WARP auth is allowed for SSH apps         | `true`                     |
+| `split_tunnel_cidrs`       | CIDRs included in WARP split tunnel                | `["10.0.1.0/24"]`          |
+| `machines`                 | List of nodes: name, ip, ssh_port, description     | See below                  |
 
 **Example machines:**
+
 ```hcl
 [
   { name = "arisu",  ip = "10.0.1.11", ssh_port = 22, description = "" },
@@ -55,6 +56,7 @@ Wiring (root `main.tf`): `tunnel` and `access` consume `module.dns.zone_id`.
 ## Usage Workflow
 
 1. **Set environment variables (examples):**
+
    ```bash
    export TF_VAR_cloudflare_api_token="<your-token>"
    export TF_VAR_cloudflare_account_id="<your-account-id>"
@@ -81,11 +83,13 @@ Wiring (root `main.tf`): `tunnel` and `access` consume `module.dns.zone_id`.
 ## Features & Operational Details
 
 ### WARP Split Tunnel (include mode)
+
 - **Split tunnel is set via the Default Device Profile resource.**
 - Only traffic to CIDRs in `split_tunnel_cidrs` goes through WARP.
 - The Custom Device Profile is left unmanaged (`ignore_changes`) to avoid API PATCH errors.
 
 ### SSH over WARP via Access
+
 - For each node with an IP:
   - Creates an infrastructure target (`cloudflare_zero_trust_access_infrastructure_target`)
   - Creates an SSH Access app with domain `<name>.<access_base_domain>`
@@ -96,6 +100,7 @@ Wiring (root `main.tf`): `tunnel` and `access` consume `module.dns.zone_id`.
   ```
 
 ### Tunnel Management
+
 - Tunnel is created and credentials output for local management.
 - Run `cloudflared` locally using these credentials:
   ```bash
@@ -103,7 +108,9 @@ Wiring (root `main.tf`): `tunnel` and `access` consume `module.dns.zone_id`.
   ```
 
 ### Import Existing Tunnel
+
 If you already have a tunnel named `yumeami`, import it into Terraform state:
+
 1. Find your tunnel ID:
    ```bash
    cloudflared tunnel list

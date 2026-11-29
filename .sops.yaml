@@ -1,7 +1,7 @@
 keys:
   - &c4patino_arisu age1redpndk4tj0jy6d8cl98rkt5euxzpfzc8dvlhfan5a349tl7tg5s5j6zav
   - &c4patino_arisu_windows age1sq60xvdnp2r7m0n3a72pgqee26uqe5k5azqjms0vjpcjggpmgqlqvql9e0
-  - &c4patino_kokoro age1u0jz3r6tz3a7rz64j02xpwuykslq9zruxasutvmum07ya7k3xduseme93n 
+  - &c4patino_kokoro age1u0jz3r6tz3a7rz64j02xpwuykslq9zruxasutvmum07ya7k3xduseme93n
   - &c4patino_kokoro_windows age1qq0x7cpk5yg70htdm4dywc4glyx22c4uu78d50t8lax69f7kpp7skspslr
   - &c4patino_chibi age1r9285z8xmtj7g6alau7xp946p4fguvtd62dz05nvfgxyujhmfs7svp0uyw
   - &c4patino_shiori age185cchggrqp8v9wryj7npdvv3h2z735zamtqgchu5tltmjmpsaehsteyrpk
@@ -10,78 +10,77 @@ keys:
   - &c4patino_hikari age1lpwtv9cs28jvd367vgeyqkkp9pljnx6p76kemnnxlevv6y70mucqcff3lp
   - &c4patino_komorebi age1szxpnwpsz238unwajn6m85y5mfcn3rp9dh35teec9ctssmqtzf7sqgv23y
   - &master age1q4c2fy5hrjg5pww86k3wsamknc67vxtfc7k5he5exndwag5fjehqv4kymv
-
 creation_rules:
   - path_regex: secrets/sops/secrets.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_arisu
-        - *c4patino_arisu_windows
-        - *c4patino_kokoro
-        - *c4patino_kokoro_windows
-        - *c4patino_chibi
-        - *c4patino_shiori
-        - *c4patino_tsuki
-        - *c4patino_tobira
-        - *c4patino_komorebi
+          - *master
+          - *c4patino_arisu
+          - *c4patino_arisu_windows
+          - *c4patino_kokoro
+          - *c4patino_kokoro_windows
+          - *c4patino_chibi
+          - *c4patino_shiori
+          - *c4patino_tsuki
+          - *c4patino_tobira
+          - *c4patino_komorebi
   - path_regex: secrets/sops/arisu.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_arisu
+          - *master
+          - *c4patino_arisu
   - path_regex: secrets/sops/arisu-windows.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_arisu_windows
+          - *master
+          - *c4patino_arisu_windows
   - path_regex: secrets/sops/kokoro.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_kokoro
+          - *master
+          - *c4patino_kokoro
   - path_regex: secrets/sops/kokoro-windows.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_kokoro_windows
+          - *master
+          - *c4patino_kokoro_windows
   - path_regex: secrets/sops/chibi.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_chibi
+          - *master
+          - *c4patino_chibi
   - path_regex: secrets/sops/shiori.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_shiori
+          - *master
+          - *c4patino_shiori
   - path_regex: secrets/sops/tobira.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_tobira
+          - *master
+          - *c4patino_tobira
   - path_regex: secrets/sops/tsuki.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_tsuki
+          - *master
+          - *c4patino_tsuki
   - path_regex: secrets/sops/hikari.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_hikari
+          - *master
+          - *c4patino_hikari
   - path_regex: secrets/sops/komorebi.yaml
     key_groups:
       - age:
-        - *master
-        - *c4patino_komorebi
+          - *master
+          - *c4patino_komorebi
   - path_regex: secrets/sops/munge.key
     key_groups:
       - age:
-        - *master
-        - *c4patino_arisu
-        - *c4patino_kokoro
-        - *c4patino_chibi
-        - *c4patino_shiori
-        - *c4patino_tsuki
-        - *c4patino_tobira
+          - *master
+          - *c4patino_arisu
+          - *c4patino_kokoro
+          - *c4patino_chibi
+          - *c4patino_shiori
+          - *c4patino_tsuki
+          - *c4patino_tobira
