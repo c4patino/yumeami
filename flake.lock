@@ -165,11 +165,11 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1795806744,
-        "narHash": "sha256-WuiXVHsKSxcMcRAdc5oS9gLazgTbg52MdosL7F7ej2c=",
+        "lastModified": 1795980702,
+        "narHash": "sha256-pNcLQKYQYJuhcBKtojPQfSS5fbZ7QQIWPD/JxDkYxls=",
         "ref": "main",
-        "rev": "1e180533fe153feca4215a7c142b378e351f3874",
-        "revCount": 160,
+        "rev": "fdc00256cd9a590dd5cf5d50de1af259fd365e25",
+        "revCount": 163,
         "type": "git",
         "url": "https://git.cpatino.com/c4patino/dotfiles"
       },
