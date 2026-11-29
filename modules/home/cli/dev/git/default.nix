@@ -11,6 +11,7 @@
   cfg = getAttrByNamespace config base;
 
   ignores = [
+    ".agents/"
     ".devenv/"
     ".direnv/"
     ".git/"
