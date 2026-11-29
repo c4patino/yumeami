@@ -102,12 +102,17 @@
           programs = {
             alejandra.enable = true;
             keep-sorted.enable = true;
+            prettier.enable = true;
             stylua.enable = true;
+            taplo.enable = true;
             terraform.enable = true;
+            yamlfmt.enable = true;
           };
           settings = {
             global.excludes = [
+              ".forgejo/**"
               "inputs/**"
+              "secrets/**"
             ];
           };
         };
