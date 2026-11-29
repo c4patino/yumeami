@@ -11,15 +11,15 @@ refining an existing setup, ゆめあみ brings what I believe to be the best
 practices in NixOS configuration management, unified under a single, cohesive
 structure.
 
-| System      | Architecture     | Description                                      |
-|-------------|------------------|--------------------------------------------------|
-| 🧠 arisu    | `x86_64-linux`   | primary development tower, custom built          |
-| 🌙 tsuki    | `x86_64-linux`   | 4U ATX rack server, networking and core services |
-| 💖 kokoro   | `x86_64-linux`   | thinkBook 15 laptop, mobile development          |
-| 🌸 shiori   | `x86_64-linux`   | always-on mini pc, torrents and DNS services     |
-| 🐣 chibi    | `aarch64-linux`  | raspberry Pi 4B for hosting and local dev        |
-| 🚪 tobira   | `x86_64-linux`   | hetzner cloud VPS for outside communication      |
-| ✨ hikari   | `x86_64-linux`   | custom installer iso, new systems and VMs        |
+| System    | Architecture    | Description                                      |
+| --------- | --------------- | ------------------------------------------------ |
+| 🧠 arisu  | `x86_64-linux`  | primary development tower, custom built          |
+| 🌙 tsuki  | `x86_64-linux`  | 4U ATX rack server, networking and core services |
+| 💖 kokoro | `x86_64-linux`  | thinkBook 15 laptop, mobile development          |
+| 🌸 shiori | `x86_64-linux`  | always-on mini pc, torrents and DNS services     |
+| 🐣 chibi  | `aarch64-linux` | raspberry Pi 4B for hosting and local dev        |
+| 🚪 tobira | `x86_64-linux`  | hetzner cloud VPS for outside communication      |
+| ✨ hikari | `x86_64-linux`  | custom installer iso, new systems and VMs        |
 
 ## Repository Structure
 
@@ -171,7 +171,6 @@ Write it to a USB stick (replace `sdX` with your device):
 dd if=result/iso/nixos-hikari-*-x86_64-linux.iso of=/dev/sdX status=progress
 sync
 ```
-
 
 ## Customization
 
