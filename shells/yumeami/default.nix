@@ -12,5 +12,7 @@ mkShell {
     nix-prefetch-scripts
     prettier
     stylua
+    taplo
+    yaml-language-server
   ];
 }
