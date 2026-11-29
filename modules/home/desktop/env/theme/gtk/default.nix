@@ -17,7 +17,7 @@ in {
   config = mkIf cfg.enable {
     qt = {
       enable = true;
-      platformTheme.name = "gtk";
+      platformTheme.name = "gtk3";
     };
 
     gtk = {
