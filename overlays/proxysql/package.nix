@@ -23,13 +23,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "proxysql";
-  version = "3.0.11";
+  version = "3.0.13";
 
   src = fetchFromGitHub {
     owner = "sysown";
     repo = "proxysql";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-6cSy8Tw9CLhX7t0dNQWDZiNjstWWETw1qVsNq/9JhoY=";
+    hash = "sha256-80J0bJkZ7HzHsecRZ2HH5WGv9PVxB4NPZAFaNaKc1tM=";
   };
 
   nativeBuildInputs = [
@@ -71,31 +71,42 @@ stdenv.mkDerivation (finalAttrs: {
     updateArchive() {
       local directory="$1"
       local archive="$2"
+      local extracted="''${archive%.tar.gz}"
       shift 2
 
       pushd "$directory"
       tar xf "$archive"
 
       "$@"
-      patchShebangs */
+      patchShebangs "$extracted"
 
       rm "$archive"
-      tar czf "$archive" */
+      tar czf "$archive" "$extracted"
 
-      rm -rf */
+      # Only remove the extracted tree: these directories may also contain
+      # tracked symlinks (e.g. deps/curl/curl) that the build relies on.
+      rm -rf "$extracted"
       popd
     }
 
-    updateArchive deps/curl curl-8.16.0.tar.gz true
+    updateArchive deps/curl curl-8.23.0.tar.gz true
     updateArchive deps/libhttpserver libhttpserver-0.18.2.tar.gz \
       substituteInPlace libhttpserver-0.18.2/configure.ac --replace-fail /bin/pwd ${coreutils}/bin/pwd
     updateArchive deps/libinjection libinjection-3.10.0.tar.gz \
       patch -d libinjection-3.10.0 -p1 --batch -i ../update-build-py3.diff
 
+    # OpenSSL's ./config execs ./Configure, whose `#!/usr/bin/env perl` shebang
+    # does not exist in the build sandbox. Repack the archive with patched
+    # shebangs and refresh the checksum used by verify-source.bash.
+    updateArchive deps/libssl openssl-3.5.9.tar.gz true
+    (
+      cd deps/libssl
+      sha256sum openssl-3.5.9.tar.gz > openssl-3.5.9.tar.gz.sha256
+    )
+
     substituteInPlace deps/Makefile \
       --replace-fail 'cd libinjection/libinjection && patch -p1 < ../update-build-py3.diff' \
-        ':' \
-      --replace-fail --enable-shared=yes --enable-shared=yes\ --disable-docs
+        ':'
   '';
 
   installPhase = ''
