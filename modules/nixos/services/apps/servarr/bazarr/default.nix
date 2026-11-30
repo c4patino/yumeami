@@ -18,7 +18,7 @@ in {
   config = mkIf isEnabled {
     services.bazarr = {
       enable = true;
-      listenPort = port;
+      settings.general.port = port;
     };
 
     systemd.services.bazarr = let
