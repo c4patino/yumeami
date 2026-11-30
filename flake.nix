@@ -89,6 +89,7 @@
 
       templates = {
         devenv.description = "devenv development environment";
+        devenv-flake.description = "devenv flake-based development environment";
         devshell.description = "nixpkgs mkshell development environment";
 
         latex-aaai.description = "latex aaai paper template";
