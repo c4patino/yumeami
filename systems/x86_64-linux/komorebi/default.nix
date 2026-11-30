@@ -1,12 +1,10 @@
 {
-  config,
   inputs,
   lib,
   namespace,
-  hostName,
   ...
 }: let
-  inherit (lib) mkDefault mkForce;
+  inherit (lib) mkForce;
   inherit (lib.${namespace}) enabled;
 in {
   imports = [
@@ -24,6 +22,8 @@ in {
       podman = enabled;
     };
   };
+
+  boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 443;
 
   users.users.c4patino.openssh.authorizedKeys.keys = mkForce [];
 
