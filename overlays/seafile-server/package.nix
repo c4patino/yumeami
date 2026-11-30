@@ -22,7 +22,7 @@
   callPackage,
   runCommand,
 }: let
-  version = "13.0.25";
+  version = "13.0.30";
 
   libevhtp = callPackage ./libevhtp.nix {};
 in
@@ -34,7 +34,7 @@ in
       owner = "haiwen";
       repo = "seafile-server";
       rev = "v${version}-server";
-      hash = "sha256-ZGXXcX3O/sZIVgR4BSMrqh+zwkK6Ei44M915w5w+HJw=";
+      hash = "sha256-TKYzH5uM+t9yOjLkop2Ju4/AV4ZcHk4KAlHktLwZFhk=";
     };
 
     configureFlags = ["--disable-fuse"];
