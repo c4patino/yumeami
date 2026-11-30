@@ -17,12 +17,11 @@ in {
   config = mkIf cfg.enable {
     services.greetd = {
       enable = true;
-      settings.default_session.command = ''
-        ${pkgs.tuigreet}/bin/tuigreet \
-          --time \
-          --remember \
-          --cmd start-hyprland
-      '';
+      useTextGreeter = true;
+
+      settings = {
+        default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd start-hyprland";
+      };
     };
 
     ${namespace}.services.storage.impermanence.folders = [
