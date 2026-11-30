@@ -59,6 +59,7 @@ in {
 
     environment.systemPackages = with pkgs; [
       cachix
+      dix
       git
       home-manager
       nh
