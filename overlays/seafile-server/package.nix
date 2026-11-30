@@ -11,7 +11,6 @@
   glib,
   libevent,
   libsearpc,
-  fuse,
   libarchive,
   libjwt,
   curl,
@@ -38,6 +37,8 @@ in
       hash = "sha256-ZGXXcX3O/sZIVgR4BSMrqh+zwkK6Ei44M915w5w+HJw=";
     };
 
+    configureFlags = ["--disable-fuse"];
+
     nativeBuildInputs = [
       autoreconfHook
       libsearpc
@@ -49,7 +50,6 @@ in
 
     buildInputs = [
       curl
-      fuse
       glib
       hiredis
       libarchive
