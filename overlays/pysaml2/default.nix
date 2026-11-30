@@ -16,6 +16,12 @@
 in {
   python3 = prev.python3.override {
     packageOverrides = pythonFinal: pythonPrev: {
+      djangosaml2 = pythonPrev.djangosaml2.overridePythonAttrs (_: {
+        # nixpkgs uses the Git tag suffix in its version, but setup.py reports
+        # the actual package version without it. Keep the metadata check aligned.
+        version = "1.11.1";
+      });
+
       pysaml2 = pythonPrev.pysaml2.overridePythonAttrs (old: {
         doCheck = false;
 
