@@ -8,15 +8,15 @@
 }:
 python3.pkgs.buildPythonApplication rec {
   pname = "seahub";
-  # Released in lockstep with seafile-server (same `v${version}-server` tag).
   inherit (seafile-server) version;
+
   pyproject = false;
 
   src = fetchFromGitHub {
     owner = "haiwen";
     repo = "seahub";
     rev = "v${version}-server";
-    hash = "sha256-eTF3dhbqoEtknLVv4lG73EdhNdzdcE4WUBsdk9JdtRU=";
+    hash = "sha256-ansfSsIE+Qh40wo01+TIcQuwm34/g7lC/NH/sAvhHVc=";
   };
 
   dontBuild = true;
