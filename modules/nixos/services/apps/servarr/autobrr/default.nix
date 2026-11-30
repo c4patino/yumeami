@@ -20,8 +20,6 @@ in {
   config = mkIf isEnabled {
     services.autobrr = {
       enable = true;
-      secretFile = config.sops.secrets."autobrr".path;
-
       settings = {
         host = "0.0.0.0";
         port = port;
