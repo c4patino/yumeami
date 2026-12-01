@@ -27,6 +27,12 @@ in {
         enable = true;
         project = "btdevelopment";
       };
+
+      git.programmingIgnores = [
+        "devenv.lock"
+        "devenv.nix"
+        "devenv.yaml"
+      ];
     };
   };
 
