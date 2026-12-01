@@ -5,12 +5,11 @@
   ...
 }: let
   inherit (lib) mkIf mkEnableOption;
-  inherit (lib.${namespace}) getAttrByNamespace mkOptionsWithNamespace enabled;
+  inherit (lib.${namespace}) getAttrByNamespace mkOptionsWithNamespace;
   base = "${namespace}.bundles.homelab";
   cfg = getAttrByNamespace config base;
 in {
   imports = [
-    ./compute.nix
     ./networking.nix
     ./storage.nix
   ];
@@ -20,14 +19,25 @@ in {
   };
 
   config = mkIf cfg.enable {
-    ${namespace}.services.security = {
-      ca = enabled;
-      gnupg = enabled;
-      polkit = enabled;
-    };
-
-    sops.secrets = {
-      "ssl/ca/cert" = {};
+    ${namespace} = {
+      services.apps.slurm = {
+        enable = true;
+        controlHosts = ["chibi"];
+        nodeMap = {
+          arisu = {
+            configString = "CPUs=12 Sockets=1 CoresPerSocket=6 ThreadsPerCore=2 RealMemory=63400 Gres=gpu:rtx3070:1,shard:rtx3070:12 Weight=1";
+            partitions = ["main"];
+          };
+          kokoro = {
+            configString = "CPUs=8 Sockets=1 CoresPerSocket=8 ThreadsPerCore=1 RealMemory=31500";
+            state = "DOWN";
+          };
+          tsuki = {
+            configString = "CPUs=12 Sockets=1 CoresPerSocket=6 ThreadsPerCore=2 RealMemory=63400 Weight=1";
+            partitions = ["main"];
+          };
+        };
+      };
     };
   };
 }

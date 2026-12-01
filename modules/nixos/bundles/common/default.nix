@@ -6,7 +6,7 @@
   ...
 }: let
   inherit (lib) mkEnableOption mkIf;
-  inherit (lib.${namespace}) getAttrByNamespace mkOptionsWithNamespace;
+  inherit (lib.${namespace}) enabled getAttrByNamespace mkOptionsWithNamespace;
   base = "${namespace}.bundles.common";
   cfg = getAttrByNamespace config base;
 in {
@@ -19,6 +19,12 @@ in {
   };
 
   config = mkIf cfg.enable {
+    ${namespace}.services.security = {
+      ca = enabled;
+      gnupg = enabled;
+      polkit = enabled;
+    };
+
     nix.settings = {
       experimental-features = ["nix-command" "flakes" "pipe-operators"];
       trusted-users = with config.users.users; [c4patino.name];
