@@ -22,18 +22,6 @@ in {
     };
 
     services = {
-      storage = {
-        nfs = {
-          enable = true;
-          shares = [
-            {
-              name = "slurm";
-              whitelist = ["arisu"];
-            }
-          ];
-        };
-      };
-
       networking.registry.chibi.blocky.priority = mkForce 128;
     };
   };
