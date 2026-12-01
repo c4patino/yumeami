@@ -5,7 +5,7 @@
   pkgs,
   ...
 }: let
-  inherit (lib) concatStringsSep mkEnableOption mkDefault mkIf;
+  inherit (lib) concatStringsSep mkDefault mkEnableOption mkIf mkOption types;
   inherit (lib.${namespace}) enabled getAttrByNamespace mkOptionsWithNamespace;
   base = "${namespace}.cli.dev.git";
   cfg = getAttrByNamespace config base;
@@ -27,6 +27,12 @@
 in {
   options = mkOptionsWithNamespace base {
     enable = mkEnableOption "git";
+
+    programmingIgnores = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      description = "Extra paths to ignore in repositories under ~/Programming.";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -79,7 +85,7 @@ in {
             contents = {
               core.excludesFile =
                 pkgs.writeText "gitignore-programming"
-                (concatStringsSep "\n" (ignores ++ ["/openspec/"]) + "\n");
+                (concatStringsSep "\n" (ignores ++ ["/openspec/"] ++ cfg.programmingIgnores) + "\n");
             };
           }
           {
