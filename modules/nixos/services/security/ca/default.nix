@@ -21,5 +21,9 @@ in {
     security.pki.certificateFiles = [
       "${inputs.self}/secrets/crypt/ssl/ca.crt"
     ];
+
+    sops.secrets = {
+      "ssl/ca/cert" = {};
+    };
   };
 }
