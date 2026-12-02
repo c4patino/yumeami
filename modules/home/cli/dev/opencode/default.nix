@@ -19,6 +19,7 @@ in {
     home = {
       packages = with pkgs; [
         opencode
+        opencode-browser
 
         nodejs
       ];
