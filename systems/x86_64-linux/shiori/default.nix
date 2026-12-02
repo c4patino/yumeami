@@ -14,6 +14,11 @@ in {
     (import ../../disko.nix {main = "/dev/sda";})
   ];
 
+  #  TODO: delete the following impermanence directories once shiori comes back online
+  # - /var/lib/containers
+  # - /var/lib/docker
+  # - /var/spool/slurmd
+
   ${namespace} = {
     bundles = {
       common = enabled;
