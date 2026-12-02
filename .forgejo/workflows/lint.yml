@@ -23,8 +23,8 @@ jobs:
       - name: restore and save nix store
         uses: https://github.com/nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}-check
+          restore-prefixes-first-match: nix-${{ runner.os }}
           gc-max-store-size-linux: 5G
       - name: set up nix-community cachix
         uses: https://github.com/cachix/cachix-action@v17
@@ -57,8 +57,8 @@ jobs:
       - name: restore and save nix store
         uses: https://github.com/nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}-fmt
+          restore-prefixes-first-match: nix-${{ runner.os }}
           gc-max-store-size-linux: 5G
       - name: set up nix-community cachix
         uses: https://github.com/cachix/cachix-action@v17
