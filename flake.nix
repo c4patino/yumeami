@@ -17,6 +17,10 @@
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    devenv = {
+      url = "github:cachix/devenv";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     asciinema.url = "github:asciinema/asciinema-server";
     impermanence.url = "github:nix-community/impermanence";
