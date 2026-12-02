@@ -42,7 +42,7 @@ jobs:
       - name: git crypt unlock
         run: git crypt unlock
       - name: check flake
-        run: nix flake check --show-trace
+        run: nix flake check --impure --show-trace
   treefmt:
     runs-on: ubuntu-latest
     steps:
