@@ -34,6 +34,13 @@ in {
         "devenv.yaml"
       ];
     };
+
+    services.directory-mirror = {
+      enable = true;
+      directories = {
+        "${config.home.homeDirectory}/Programming" = "/mnt/c/Users/ceferino.patino/Programming";
+      };
+    };
   };
 
   programs = {
