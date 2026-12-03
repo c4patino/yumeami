@@ -45,9 +45,10 @@ in {
 
         settings = {
           core = {
-            pager = "delta";
+            commentChar = ";";
             editor = "nvim";
             fileMode = false;
+            pager = "delta";
           };
           init.defaultBranch = "main";
 
