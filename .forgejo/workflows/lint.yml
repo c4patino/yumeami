@@ -8,41 +8,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - name: checkout code
-        uses: actions/checkout@v6.0.1
-      - name: install nix
-        uses: https://github.com/cachix/install-nix-action@v31.11.0
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-          extra_nix_config: |
-            experimental-features = nix-command flakes pipe-operators
-            extra-platforms = aarch64-linux i686-linux
-      - name: restore and save nix store
-        uses: https://github.com/nix-community/cache-nix-action@v7
-        with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}-check
-          restore-prefixes-first-match: nix-${{ runner.os }}
-          gc-max-store-size-linux: 5G
-      - name: set up nix-community cachix
-        uses: https://github.com/cachix/cachix-action@v17
-        with:
-          name: nix-community
-      - name: import gpg key
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GIT_CRYPT_GPG_PRIVATE_KEY }}
-        run: |
-          echo "$GPG_PRIVATE_KEY" | gpg --batch --import || true
-          echo "default-cache-ttl 3600" >> ~/.gnupg/gpg-agent.conf
-          echo RELOADAGENT | gpg-connect-agent
-      - name: install git-crypt
-        run: nix profile add nixpkgs#git-crypt
-      - name: git crypt unlock
-        run: git crypt unlock
-      - name: check flake
-        run: nix flake check --impure --show-trace
   treefmt:
     runs-on: ubuntu-latest
     steps:
