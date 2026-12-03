@@ -210,11 +210,11 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1796246197,
-        "narHash": "sha256-JdnCeOGNCKZd5gotxPw3h+aAqKjIleeK5N13p56MXUQ=",
+        "lastModified": 1796351323,
+        "narHash": "sha256-NvLW7XIht5Xnvaflg6FQjNcOveolBeHqnN/AGhhD6jU=",
         "ref": "main",
-        "rev": "fb95291de159c3461e3a108482c8e0b42880cf60",
-        "revCount": 167,
+        "rev": "283e038ab8560d1af1e2d92be6a7a4589c29c276",
+        "revCount": 168,
         "type": "git",
         "url": "https://git.cpatino.com/c4patino/dotfiles"
       },
@@ -1625,11 +1625,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1796179978,
-        "narHash": "sha256-O4ORylUkK47LxYN6OrCIR5HEWhS/YbFSHxAgqgKVRZ8=",
+        "lastModified": 1796329260,
+        "narHash": "sha256-cntXehEiql7Mmj/TymaeuLLTDgA6OvML8/g9JTbhbz4=",
         "ref": "main",
-        "rev": "0a8c8ced3060fa58a4eb8903ea55a9f430ab532a",
-        "revCount": 119,
+        "rev": "ff70654c98915c3c9b7c85d20488e737d4e07812",
+        "revCount": 120,
         "type": "git",
         "url": "https://git.cpatino.com/c4patino/yumevim-nix"
       },

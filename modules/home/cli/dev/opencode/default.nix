@@ -31,6 +31,8 @@ in {
         ".config/opencode/commands".source = inputs.dotfiles + "/.config/opencode/commands";
         ".config/opencode/themes".source = inputs.dotfiles + "/.config/opencode/themes";
 
+        ".config/opencode/skills/branch".source = inputs.dotfiles + "/.config/opencode/skills/branch";
+        ".config/opencode/skills/commit".source = inputs.dotfiles + "/.config/opencode/skills/commit";
         ".config/opencode/skills/gh".source = "${pkgs.gh-skill}";
         ".config/opencode/skills/gh-stack".source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
         ".config/opencode/skills/grill-me".source = inputs.dotfiles + "/.config/opencode/skills/grill-me";
