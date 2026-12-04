@@ -48,11 +48,6 @@ resource "digitalocean_ssh_key" "default" {
   public_key = trimspace(file(pathexpand(each.value)))
 }
 
-moved {
-  from = digitalocean_ssh_key.this
-  to   = digitalocean_ssh_key.default
-}
-
 resource "digitalocean_droplet" "tobira" {
   name   = "tobira"
   image  = var.image
