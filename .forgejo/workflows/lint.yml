@@ -31,17 +31,28 @@ jobs:
           name: nix-community
       - name: import gpg key
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PRIVATE_KEY: ${{ secrets.GIT_CRYPT_GPG_PRIVATE_KEY }}
         run: |
-          echo "$GPG_PRIVATE_KEY" | gpg --batch --import || true
+          set -euo pipefail
+          if [[ -z "$GPG_PRIVATE_KEY" ]]; then
+            echo "GPG_PRIVATE_KEY is empty or unavailable"
+            exit 1
+          fi
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           echo "default-cache-ttl 3600" >> ~/.gnupg/gpg-agent.conf
           echo RELOADAGENT | gpg-connect-agent
       - name: setup git identity
         run: |
+          set -euo pipefail
           git config --global user.name "forgejo-actions-bot"
           git config --global user.email "actions@forgejo.local"
+          git config --global gpg.format openpgp
 
-          KEYID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5;exit}')
+          KEYID=$(gpg --list-secret-keys --with-colons --fingerprint | awk -F: '$1 == "fpr" { print $10; exit }')
+          if [[ -z "$KEYID" ]]; then
+            echo "No GPG secret key was imported; refusing to configure an empty signing key"
+            exit 1
+          fi
           git config --global user.signingkey "$KEYID"
           git config --global commit.gpgsign true
       - name: run nix fmt
