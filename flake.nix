@@ -2,37 +2,12 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    stylix = {
-      url = "github:nix-community/stylix/master";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    devshell.url = "github:numtide/devshell";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    deploy-rs = {
-      url = "github:serokell/deploy-rs";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    devenv = {
-      url = "github:cachix/devenv";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    asciinema.url = "github:asciinema/asciinema-server";
-    impermanence.url = "github:nix-community/impermanence";
-    jiratui.url = "github:whyisdifficult/jiratui";
-    nix-minecraft.url = "github:infinidoge/nix-minecraft";
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
-    openspec.url = "github:fission-ai/openspec";
-    walker.url = "github:abenz1267/walker";
-    xremap.url = "github:xremap/nix-flake";
-
     disko = {
       url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-wsl = {
@@ -45,6 +20,56 @@
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    stylix = {
+      url = "github:nix-community/stylix/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    asciinema = {
+      url = "github:asciinema/asciinema-server";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    impermanence = {
+      url = "github:nix-community/impermanence";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    jiratui = {
+      url = "github:whyisdifficult/jiratui";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    nix-minecraft = {
+      url = "github:infinidoge/nix-minecraft";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    noctalia = {
+      url = "github:noctalia-dev/noctalia/cachix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    openspec = {
+      url = "github:fission-ai/openspec";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    walker = {
+      url = "github:abenz1267/walker";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    xremap = {
+      url = "github:xremap/nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    devenv = {
+      url = "github:cachix/devenv";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -88,13 +113,13 @@
 
       alias = {
         shells.default = "yumeami";
-        templates.default = "devshell";
+        templates.default = "devenv";
       };
 
       templates = {
         devenv.description = "devenv development environment";
         devenv-flake.description = "devenv flake-based development environment";
-        devshell.description = "nixpkgs mkshell development environment";
+        devshell.description = "nix flake mkshell development environment";
 
         latex-aaai.description = "latex aaai paper template";
         latex-aamas.description = "latex aamas paper template";
