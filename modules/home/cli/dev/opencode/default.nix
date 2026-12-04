@@ -39,6 +39,7 @@ in {
         ".config/opencode/skills/jira-cli".source = "${pkgs.jira-cli-skill}";
         ".config/opencode/skills/nixos".source = inputs.dotfiles + "/.config/opencode/skills/nixos";
         ".config/opencode/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
+        ".config/opencode/skills/pr".source = inputs.dotfiles + "/.config/opencode/skills/pr";
       };
     };
   };
