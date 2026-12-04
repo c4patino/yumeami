@@ -27,7 +27,6 @@
 in {
   options = mkOptionsWithNamespace base {
     enable = mkEnableOption "git";
-
     programmingIgnores = mkOption {
       type = types.listOf types.str;
       default = [];
@@ -49,6 +48,8 @@ in {
             editor = "nvim";
             fileMode = false;
             pager = "delta";
+
+            hooksPath = "${config.home.homeDirectory}/.config/git/hooks";
           };
           init.defaultBranch = "main";
 
@@ -101,9 +102,18 @@ in {
       };
     };
 
-    home.packages = with pkgs; [
-      delta
-      git-credential-manager
-    ];
+    home = {
+      file = {
+        ".config/git/hooks/commit-msg" = {
+          source = import ./commit-msg.nix {inherit pkgs;};
+          executable = true;
+        };
+      };
+
+      packages = with pkgs; [
+        delta
+        git-credential-manager
+      ];
+    };
   };
 }
