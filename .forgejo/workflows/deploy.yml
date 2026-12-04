@@ -58,6 +58,16 @@ jobs:
         uses: https://github.com/tailscale/github-action@v4.4.0
         with:
           authkey: ${{ secrets.TS_AUTHKEY }}
+      - name: setup digitalocean ssh keys
+        env:
+          SSH_KEY_C4PATINO: ${{ secrets.TF_VAR_SSH_KEY_C4PATINO }}
+          SSH_KEY_DEPLOY_RS: ${{ secrets.TF_VAR_SSH_KEY_DEPLOY_RS }}
+        run: |
+          test -n "$SSH_KEY_C4PATINO"
+          test -n "$SSH_KEY_DEPLOY_RS"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_KEY_C4PATINO" > "$HOME/.ssh/id_ed25519.pub"
+          printf '%s\n' "$SSH_KEY_DEPLOY_RS" > "$HOME/.ssh/id_ed25519-deploy-rs.pub"
       - name: terraform init
         run: terraform -chdir=infra/digitalocean init -input=false
       - name: terraform plan
