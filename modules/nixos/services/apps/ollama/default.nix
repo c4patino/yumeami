@@ -28,8 +28,8 @@ in {
 
       syncModels = true;
       loadModels = [
-        "qwen3-coder-next:q4_K_M"
-        "qwen3.8:27b"
+        "hf.co/ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M"
+        "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL"
         "qwen3.5:9b"
       ];
 
