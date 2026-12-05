@@ -44,12 +44,10 @@ in {
 
         settings = {
           core = {
-            commentChar = ";";
             editor = "nvim";
             fileMode = false;
-            pager = "delta";
-
             hooksPath = "${config.home.homeDirectory}/.config/git/hooks";
+            pager = "delta";
           };
           init.defaultBranch = "main";
 
