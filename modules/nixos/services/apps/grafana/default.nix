@@ -47,6 +47,19 @@ in {
 
       provision = {
         datasources.settings.datasources = [
+          {
+            name = "Prometheus";
+            type = "prometheus";
+            uid = "prometheus";
+            access = "proxy";
+            isDefault = true;
+            url = "http://localhost:${toString (resolveServicePort networkCfg.registry "prometheus" 9090)}";
+            jsonData = {
+              prometheusType = "prometheus";
+              prometheusVersion = "2.x";
+              timeInterval = "30s";
+            };
+          }
         ];
       };
     };
