@@ -1,11 +1,11 @@
 {...}: final: prev: let
-  ollamaAttrs = old: {
-    version = "v0.40.21-rc0";
+  ollamaAttrs = old: rec {
+    version = "0.40.21";
 
     src = prev.fetchFromGitHub {
       owner = "ollama";
       repo = "ollama";
-      rev = "e0e730131950d51c7a75b4381237212d9d1652e1";
+      rev = "v${version}";
       hash = "sha256-Xz5NVnrMuJIWb5iMhsDB/66d2V4rzuiRJUI7nxVaznk=";
     };
 
