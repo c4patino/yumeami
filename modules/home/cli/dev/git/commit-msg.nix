@@ -37,7 +37,7 @@ pkgs.writeShellScript "git-commit-msg" ''
     {
       line_number++
 
-      if (substr($0, 1, 1) == ";") {
+      if (substr($0, 1, 1) == "#") {
         flush()
         footer = 1
         print
