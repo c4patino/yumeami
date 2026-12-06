@@ -29,7 +29,6 @@ in {
       syncModels = true;
       loadModels = [
         "hf.co/ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M"
-        "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL"
         "qwen3.5:9b"
       ];
 
