@@ -184,6 +184,12 @@ in {
               }
             ];
 
+            locations."/server-status".extraConfig = ''
+              SetHandler server-status
+              Require ip 127.0.0.1 ::1
+              Require local
+            '';
+
             extraConfig = ''
               UseCanonicalName Off
               ProxyPreserveHost On
@@ -195,6 +201,7 @@ in {
 
               ${localhostProxyConfig}
               RewriteCond %{REQUEST_URI} !^/(400|401|403|404|500|503)\.html$
+              RewriteRule ^/(server-status)(\?.*)?$ - [L]
               RewriteRule ^ - [L,R=404]
             '';
           };
