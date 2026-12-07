@@ -112,7 +112,6 @@
       };
 
       alias = {
-        shells.default = "yumeami";
         templates.default = "devenv";
       };
 
