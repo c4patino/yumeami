@@ -41,6 +41,12 @@ in {
         ".config/opencode/skills/nixos".source = inputs.dotfiles + "/.config/opencode/skills/nixos";
         ".config/opencode/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
         ".config/opencode/skills/pr".source = inputs.dotfiles + "/.config/opencode/skills/pr";
+        ".config/opencode/skills/swe-multimodal-task-authoring".source =
+          "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/skills/swe-multimodal-task-authoring"
+          |> config.lib.file.mkOutOfStoreSymlink;
+        ".config/opencode/skills/swe-multimodal-task-design".source =
+          "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/skills/swe-multimodal-task-design"
+          |> config.lib.file.mkOutOfStoreSymlink;
       };
     };
   };
