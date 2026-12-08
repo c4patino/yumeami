@@ -33,6 +33,7 @@ in {
 
         ".config/opencode/skills/branch".source = inputs.dotfiles + "/.config/opencode/skills/branch";
         ".config/opencode/skills/commit".source = inputs.dotfiles + "/.config/opencode/skills/commit";
+        ".config/opencode/skills/devenv".source = inputs.dotfiles + "/.config/opencode/skills/devenv";
         ".config/opencode/skills/gh".source = "${pkgs.gh-skill}";
         ".config/opencode/skills/gh-stack".source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
         ".config/opencode/skills/grill-me".source = inputs.dotfiles + "/.config/opencode/skills/grill-me";
@@ -47,6 +48,7 @@ in {
         ".config/opencode/skills/swe-multimodal-task-design".source =
           "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/skills/swe-multimodal-task-design"
           |> config.lib.file.mkOutOfStoreSymlink;
+        ".config/opencode/skills/worktree".source = inputs.dotfiles + "/.config/opencode/skills/worktree";
       };
     };
   };
