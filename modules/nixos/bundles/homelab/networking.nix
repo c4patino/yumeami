@@ -77,6 +77,10 @@ in {
             port = 5501;
             internal = true;
           };
+
+          node-exporter = {
+            port = 9100;
+          };
         };
 
         tobira = {
@@ -90,6 +94,10 @@ in {
             port = 9999;
             internal = true;
             public = true;
+          };
+
+          node-exporter = {
+            port = 9100;
           };
         };
 
@@ -149,6 +157,10 @@ in {
             port = 5301;
             internal = true;
           };
+
+          node-exporter = {
+            port = 9100;
+          };
         };
 
         shiori = {
@@ -187,6 +199,10 @@ in {
           qbittorrent = {
             port = 9000;
             internal = true;
+          };
+
+          node-exporter = {
+            port = 9100;
           };
         };
       };
