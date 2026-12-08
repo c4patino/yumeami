@@ -9,16 +9,16 @@
 }:
 buildNpmPackage rec {
   pname = "ignis";
-  version = "0.9.0";
+  version = "0.9.1";
 
   src = fetchFromGitHub {
     owner = "Nystik-gh";
     repo = "ignis";
-    rev = "v${version}+obsidian.1.14.4";
-    hash = "sha256-/De69tawBuw0Nz++PexOqb+WlIMQ4MQs7vRfAGLhn6s=";
+    rev = "v${version}+obsidian.1.15.1";
+    hash = "sha256-O8Ywhb+Em8VNxCDv3K68ZT4Q7G7B9yxq2eXtx2KC4aY=";
   };
 
-  npmDepsHash = "sha256-VjQltwv9CjUmKNBnHTGHcJH6m4OFcXiVqr0lcyLa3DI=";
+  npmDepsHash = "sha256-wncZOMNSzNypyh8jn4FZEz+T36meeP+/sarokttU86s=";
   npmDepsFetcherVersion = 2;
 
   nativeBuildInputs = [
