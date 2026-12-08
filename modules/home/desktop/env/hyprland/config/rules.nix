@@ -20,12 +20,22 @@ in {
           suppress_event = "maximize";
         }
       ];
-      workspace_rule = [
-        {
-          workspace = "special:magic";
-          on_created_empty = "kitty";
-        }
-      ];
+      on = {
+        _args = [
+          "workspace.created"
+          (lib.generators.mkLuaInline ''
+            function(workspace)
+              if workspace.addressable_name ~= "special:magic" or not workspace.is_empty then
+                return
+              end
+
+              hl.exec_cmd("kitty", {
+                workspace = workspace.addressable_name .. " silent",
+              })
+            end
+          '')
+        ];
+      };
     };
   };
 }
