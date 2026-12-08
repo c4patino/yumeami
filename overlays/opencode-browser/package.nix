@@ -5,25 +5,25 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "opencode-browser";
-  version = "0.1.5";
+  version = "0.3.1";
 
   src =
     {
       x86_64-linux = fetchurl {
         url = "https://registry.npmjs.org/@opencode/browse-linux-x64/-/browse-linux-x64-${version}.tgz";
-        hash = "sha256-i6c/FjIqQlRMrTqXSQv9FJV7l7EItY9DkT5soIijzdc=";
+        hash = "sha256-s/aVens6jTyy58Bin5o0qWXHmqDTHvT5j87HB3wtGSU=";
       };
       aarch64-linux = fetchurl {
         url = "https://registry.npmjs.org/@opencode/browse-linux-arm64/-/browse-linux-arm64-${version}.tgz";
-        hash = "sha256-C1UOi2YjmUqUe8mYcEtLxeeW4wcyPeX5R81KvXx9fas=";
+        hash = "sha256-8dzlWVf2oYVqdo4mHAsy4TOimQLgKBSZRotkbBxrmvU=";
       };
       x86_64-darwin = fetchurl {
         url = "https://registry.npmjs.org/@opencode/browse-darwin-x64/-/browse-darwin-x64-${version}.tgz";
-        hash = "sha256-/PiaQKnbNIYY7cqRT+hLooS0jH7PWCmeF0gFYHJjtYk=";
+        hash = "sha256-w/CU0p/2SU6R9L/O+jWOkSpxu1/3ymH/IE1rinWpkt0=";
       };
       aarch64-darwin = fetchurl {
         url = "https://registry.npmjs.org/@opencode/browse-darwin-arm64/-/browse-darwin-arm64-${version}.tgz";
-        hash = "sha256-1jsw2bidBQcKMxDS2AQ14Gq5zDUha4AazGj5aeFCAr8=";
+        hash = "sha256-8MH9I1JI23j2Ac9SwanUn91ZrF8qgMJ6LIS5jh3wKtg=";
       };
     }.${
       stdenvNoCC.hostPlatform.system
