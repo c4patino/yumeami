@@ -6,15 +6,17 @@
   nodejs,
   obsidian,
   asar,
+  version,
+  tag,
 }:
-buildNpmPackage rec {
+buildNpmPackage {
   pname = "ignis";
-  version = "0.9.1";
+  inherit version;
 
   src = fetchFromGitHub {
     owner = "Nystik-gh";
     repo = "ignis";
-    rev = "v${version}+obsidian.1.15.1";
+    rev = tag;
     hash = "sha256-O8Ywhb+Em8VNxCDv3K68ZT4Q7G7B9yxq2eXtx2KC4aY=";
   };
 
