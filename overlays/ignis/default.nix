@@ -1,22 +1,29 @@
 {...}: final: prev: let
-  # NOTE: ignis 0.9.1's shim is built against Obsidian 1.15.1 and hangs on
-  # startup IPC channels introduced in 1.13.x. Keep the system `obsidian`
-  # package at the latest and only override the copy ignis uses.
-  srcs = {
+  # Single source of truth: the ignis git tag pins both the ignis version
+  # and the Obsidian version its shim is built against, e.g.
+  # "v0.9.1+obsidian.1.15.1". Bump `version` and update the two hashes
+  # below; the Obsidian version is derived from the tag, never typed twice.
+  version = "0.9.1";
+  tag = "v${version}+obsidian.1.15.1";
+
+  obsidianVersion = builtins.head (builtins.match "v[0-9.]+\\+obsidian\\.([0-9.]+)" tag);
+
+  obsidian = {
     x86_64-linux = final.fetchurl {
-      url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1.tar.gz";
+      url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v${obsidianVersion}/obsidian-${obsidianVersion}.tar.gz";
       hash = "sha256-CQdPBjXs82YwfYCND+wGwBqHoLzGbabTQSbO7ODrhRk=";
     };
     aarch64-linux = final.fetchurl {
-      url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1-arm64.tar.gz";
+      url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v${obsidianVersion}/obsidian-${obsidianVersion}-arm64.tar.gz";
       hash = "sha256-rMIZ5X4mMMSTbnZVEmVytiFn6gLC5m+MJclIrQcrTnA=";
     };
   };
 in {
   ignis = final.callPackage ./package.nix {
+    inherit version tag;
     obsidian = prev.obsidian.overrideAttrs (old: {
-      version = "1.15.1";
-      src = srcs.${prev.stdenv.hostPlatform.system};
+      version = obsidianVersion;
+      src = obsidian.${prev.stdenv.hostPlatform.system};
     });
   };
 }
