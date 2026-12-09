@@ -28,7 +28,7 @@ in {
 
       syncModels = true;
       loadModels = [
-        "hf.co/ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M"
+        "qwen4:35b-a3b-q4_K_M"
         "qwen3.5:9b"
       ];
 
