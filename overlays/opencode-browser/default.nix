@@ -1,3 +1,3 @@
 {...}: final: prev: {
-  opencode-browser = final.callPackage ./package.nix {};
+  opencode-browse = final.callPackage ./package.nix {};
 }
