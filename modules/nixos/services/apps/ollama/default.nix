@@ -37,7 +37,7 @@ in {
 
         OLLAMA_CONTEXT_LENGTH = "131072";
         OLLAMA_KEEP_ALIVE = "20m";
-        OLLAMA_NUM_PARALLEL = "2";
+        OLLAMA_NUM_PARALLEL = "1";
         OLLAMA_NUM_THREADS = "6";
       };
     };
