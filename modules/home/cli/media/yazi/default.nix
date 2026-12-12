@@ -23,8 +23,7 @@ in {
   config = mkIf cfg.enable {
     home = {
       packages = with pkgs; [
-        # NOTE: Temporarily disabled until nixpkgs PR #594454 (Deno rollback) reaches the lock.
-        # mpv
+        mpv
         imv
         jq
         exiftool
