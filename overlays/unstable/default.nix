@@ -11,6 +11,8 @@
     lidarr
     miasma
     nu_scripts
+    ollama
+    ollama-cuda
     ombi
     opencode
     presenterm
