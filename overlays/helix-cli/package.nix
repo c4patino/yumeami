@@ -5,25 +5,25 @@
 }:
 stdenv.mkDerivation rec {
   pname = "helix";
-  version = "0.3.1";
+  version = "0.5.0";
 
   src =
     {
       x86_64-linux = fetchurl {
         url = "https://helix.micro1.ai/cli/releases/releases/${version}/stable/linux/x86_64/helix";
-        hash = "sha256-Ap1yjTBILGPi4W051T9zglaICS8o4ZAT6A/RqPm+BV4=";
+        hash = "sha256-CZ4yU201ShgYK7ct49fY+8eWYY9QPLHFofEKR4+CQVA=";
       };
       aarch64-linux = fetchurl {
         url = "https://helix.micro1.ai/cli/releases/releases/${version}/stable/linux/aarch64/helix";
-        hash = "sha256-KZ/OdhaaJclEx0dDpzYeavxgBh7a/4Mquauzegv+2i8=";
+        hash = "sha256-315S2tNCOd9yvm87ojH86hMvETH7SjBTElcozk9k/1o=";
       };
       x86_64-darwin = fetchurl {
         url = "https://helix.micro1.ai/cli/releases/releases/${version}/stable/macos/x86_64/helix";
-        hash = "sha256-/NEuWgQvXyefPG8z7XGQxKzVRcnKTbSCDK81v19sWTE=";
+        hash = "sha256-wdEfmF65xeqMj+Bb0QM73WA//GaSDysDjtG6Znybdxc=";
       };
       aarch64-darwin = fetchurl {
         url = "https://helix.micro1.ai/cli/releases/releases/${version}/stable/macos/aarch64/helix";
-        hash = "sha256-AqsTpcVQhgT+IC7ZxlfCZ0Va9Z+l09CwE6+Y73611ZI=";
+        hash = "sha256-k2JIubapbP1ZM8p+Ii++sH7uV+axmbtHXu4ylAaZDZU=";
       };
     }.${
       stdenv.hostPlatform.system
