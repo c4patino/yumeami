@@ -25,6 +25,10 @@
     "AGENTS.md"
   ];
 in {
+  imports = [
+    ./mergiraf.nix
+  ];
+
   options = mkOptionsWithNamespace base {
     enable = mkEnableOption "git";
     programmingIgnores = mkOption {
@@ -110,7 +114,9 @@ in {
 
       packages = with pkgs; [
         delta
+        git-absorb
         git-credential-manager
+        mergiraf
       ];
     };
   };
