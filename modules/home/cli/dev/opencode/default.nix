@@ -31,24 +31,24 @@ in {
         ".config/opencode/commands".source = inputs.dotfiles + "/.config/opencode/commands";
         ".config/opencode/themes".source = inputs.dotfiles + "/.config/opencode/themes";
 
-        ".config/opencode/skills/branch".source = inputs.dotfiles + "/.config/opencode/skills/branch";
-        ".config/opencode/skills/commit".source = inputs.dotfiles + "/.config/opencode/skills/commit";
-        ".config/opencode/skills/devenv".source = inputs.dotfiles + "/.config/opencode/skills/devenv";
-        ".config/opencode/skills/gh".source = "${pkgs.gh-skill}";
-        ".config/opencode/skills/gh-stack".source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
-        ".config/opencode/skills/grill-me".source = inputs.dotfiles + "/.config/opencode/skills/grill-me";
-        ".config/opencode/skills/humanizer".source = inputs.dotfiles + "/.config/opencode/skills/humanizer";
-        ".config/opencode/skills/jira-cli".source = "${pkgs.jira-cli-skill}";
-        ".config/opencode/skills/nixos".source = inputs.dotfiles + "/.config/opencode/skills/nixos";
-        ".config/opencode/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
-        ".config/opencode/skills/pr".source = inputs.dotfiles + "/.config/opencode/skills/pr";
-        ".config/opencode/skills/swe-multimodal-task-authoring".source =
+        ".agents/skills/branch".source = inputs.dotfiles + "/.config/opencode/skills/branch";
+        ".agents/skills/commit".source = inputs.dotfiles + "/.config/opencode/skills/commit";
+        ".agents/skills/devenv".source = inputs.dotfiles + "/.config/opencode/skills/devenv";
+        ".agents/skills/gh".source = "${pkgs.gh-skill}";
+        ".agents/skills/gh-stack".source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
+        ".agents/skills/grill-me".source = inputs.dotfiles + "/.config/opencode/skills/grill-me";
+        ".agents/skills/humanizer".source = inputs.dotfiles + "/.config/opencode/skills/humanizer";
+        ".agents/skills/jira-cli".source = "${pkgs.jira-cli-skill}";
+        ".agents/skills/nixos".source = inputs.dotfiles + "/.config/opencode/skills/nixos";
+        ".agents/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
+        ".agents/skills/pr".source = inputs.dotfiles + "/.config/opencode/skills/pr";
+        ".agents/skills/swe-multimodal-task-authoring".source =
           "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/skills/swe-multimodal-task-authoring"
           |> config.lib.file.mkOutOfStoreSymlink;
-        ".config/opencode/skills/swe-multimodal-task-design".source =
+        ".agents/skills/swe-multimodal-task-design".source =
           "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/skills/swe-multimodal-task-design"
           |> config.lib.file.mkOutOfStoreSymlink;
-        ".config/opencode/skills/worktree".source = inputs.dotfiles + "/.config/opencode/skills/worktree";
+        ".agents/skills/worktree".source = inputs.dotfiles + "/.config/opencode/skills/worktree";
       };
     };
   };
