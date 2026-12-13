@@ -42,12 +42,8 @@ in {
         ".agents/skills/nixos".source = inputs.dotfiles + "/.config/opencode/skills/nixos";
         ".agents/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
         ".agents/skills/pr".source = inputs.dotfiles + "/.config/opencode/skills/pr";
-        ".agents/skills/swe-multimodal-task-authoring".source =
-          "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/skills/swe-multimodal-task-authoring"
-          |> config.lib.file.mkOutOfStoreSymlink;
-        ".agents/skills/swe-multimodal-task-design".source =
-          "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/skills/swe-multimodal-task-design"
-          |> config.lib.file.mkOutOfStoreSymlink;
+        ".agents/skills/swe-multimodal-task-authoring".source = "${inputs.self}/secrets/crypt/opencode/skills/swe-multimodal-task-authoring";
+        ".agents/skills/swe-multimodal-task-design".source = "${inputs.self}/secrets/crypt/opencode/skills/swe-multimodal-task-design";
         ".agents/skills/worktree".source = inputs.dotfiles + "/.config/opencode/skills/worktree";
       };
     };
