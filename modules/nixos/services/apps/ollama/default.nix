@@ -35,6 +35,8 @@ in {
       environmentVariables = {
         CUDA_VISIBLE_DEVICES = "0";
 
+        OLLAMA_KV_CACHE_TYPE = "q8_0";
+
         OLLAMA_CONTEXT_LENGTH = "131072";
         OLLAMA_KEEP_ALIVE = "20m";
         OLLAMA_NUM_PARALLEL = "1";
