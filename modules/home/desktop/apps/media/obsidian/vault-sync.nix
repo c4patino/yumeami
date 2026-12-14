@@ -20,6 +20,11 @@ pkgs.writeShellScriptBin "obsidian-vault-sync" ''
     cd "$vault"
     name=$(basename "$vault")
 
+    has_origin=false
+    if ${pkgs.git}/bin/git remote get-url origin >/dev/null 2>&1; then
+      has_origin=true
+    fi
+
     branch=$(${pkgs.git}/bin/git branch --show-current)
     if [ -z "$branch" ] && [ -f .git/rebase-merge/head-name ]; then
       branch=$(<.git/rebase-merge/head-name)
@@ -46,6 +51,11 @@ pkgs.writeShellScriptBin "obsidian-vault-sync" ''
     if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
       echo "Interrupted rebase detected for $name"
 
+      if [ "$has_origin" = false ]; then
+        echo "No origin remote for $name; leaving it untouched" >&2
+        continue
+      fi
+
       if ! ${pkgs.git}/bin/git fetch origin; then
         echo "Unable to fetch origin; leaving $name untouched" >&2
         continue
@@ -62,7 +72,8 @@ pkgs.writeShellScriptBin "obsidian-vault-sync" ''
       continue
     fi
 
-    if [ $((now - last_pull)) -ge "$PULL_INTERVAL" ] &&
+    if [ "$has_origin" = true ] &&
+       [ $((now - last_pull)) -ge "$PULL_INTERVAL" ] &&
        ${pkgs.git}/bin/git diff --quiet && ${pkgs.git}/bin/git diff --cached --quiet && [ -z "$(${pkgs.git}/bin/git ls-files --others --exclude-standard)" ]; then
       if ! ${pkgs.git}/bin/git pull --rebase; then
         echo "git pull failed for $name; resetting to origin/main" >&2
@@ -92,6 +103,14 @@ pkgs.writeShellScriptBin "obsidian-vault-sync" ''
     newest_int="''${newest%%.*}"
     if [ -n "$newest_int" ] &&
        [ $((now - newest_int)) -lt "$IDLE_THRESHOLD" ]; then
+      continue
+    fi
+
+    if [ "$has_origin" = false ]; then
+      ${pkgs.git}/bin/git add -A
+      if ! ${pkgs.git}/bin/git commit -m "$(date -u +"docs(%Y/%m/%d): obsidian automatic vault backup")"; then
+        echo "git commit failed for $name" >&2
+      fi
       continue
     fi
 

@@ -21,6 +21,11 @@ pkgs.writeShellScriptBin "openspec-repo-sync" ''
     cd "$repo"
     name=$(basename "$repo")
 
+    has_origin=false
+    if ${pkgs.git}/bin/git remote get-url origin >/dev/null 2>&1; then
+      has_origin=true
+    fi
+
     last_pull_file="$DATA_DIR/.last-pull-$name"
     last_pull=0
 
@@ -32,6 +37,11 @@ pkgs.writeShellScriptBin "openspec-repo-sync" ''
 
     if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
       echo "Interrupted rebase detected for $name"
+
+      if [ "$has_origin" = false ]; then
+        echo "No origin remote for $name; leaving it untouched" >&2
+        continue
+      fi
 
       if ! ${pkgs.git}/bin/git fetch origin; then
         echo "Unable to fetch origin; leaving $name untouched" >&2
@@ -49,7 +59,8 @@ pkgs.writeShellScriptBin "openspec-repo-sync" ''
       continue
     fi
 
-    if [ $((now - last_pull)) -ge "$PULL_INTERVAL" ] &&
+    if [ "$has_origin" = true ] &&
+       [ $((now - last_pull)) -ge "$PULL_INTERVAL" ] &&
        ${pkgs.git}/bin/git diff --quiet && ${pkgs.git}/bin/git diff --cached --quiet && [ -z "$(${pkgs.git}/bin/git ls-files --others --exclude-standard)" ]; then
       if ! ${pkgs.git}/bin/git pull --rebase; then
         echo "git pull failed for $name; resetting to origin/main" >&2
@@ -77,6 +88,10 @@ pkgs.writeShellScriptBin "openspec-repo-sync" ''
     ${pkgs.git}/bin/git add -A
     if ! ${pkgs.git}/bin/git commit -m "$(date -u +"docs(%Y/%m/%d): automatic OpenSpec backup")"; then
       echo "git commit failed for $name" >&2
+      continue
+    fi
+
+    if [ "$has_origin" = false ]; then
       continue
     fi
 
