@@ -72,8 +72,7 @@ in {
     ];
     file = {
       ".config/opencode/opencode.json".source =
-        "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt/opencode/komorebi.json"
-        |> config.lib.file.mkOutOfStoreSymlink
+        "${inputs.self}/secrets/crypt/opencode/komorebi.json"
         |> mkForce;
     };
   };
