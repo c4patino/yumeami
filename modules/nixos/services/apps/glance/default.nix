@@ -46,6 +46,8 @@ in {
       mode = "0755";
     };
 
-    sops.secrets."environment-file/glance" = {};
+    sops.secrets."environment-file/glance" = {
+      restartUnits = ["glance.service"];
+    };
   };
 }

@@ -45,7 +45,9 @@ in {
 
     networking.firewall.allowedTCPPorts = [port (port + 1)];
 
-    sops.secrets."environment-file/seafile" = {};
+    sops.secrets."environment-file/seafile" = {
+      restartUnits = ["seahub.service" "seafile-server.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistRootDir config cfg.root "700")

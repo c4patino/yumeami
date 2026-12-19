@@ -65,7 +65,9 @@ in {
       groups.sonarr = {};
     };
 
-    sops.secrets."environment-file/sonarr" = {};
+    sops.secrets."environment-file/sonarr" = {
+      restartUnits = ["sonarr.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "sonarr" "/var/lib/sonarr" "700")

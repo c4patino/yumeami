@@ -61,7 +61,9 @@ in {
       groups.bazarr = {};
     };
 
-    sops.secrets."environment-file/bazarr" = {};
+    sops.secrets."environment-file/bazarr" = {
+      restartUnits = ["bazarr.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "bazarr" "/var/lib/bazarr" "700")

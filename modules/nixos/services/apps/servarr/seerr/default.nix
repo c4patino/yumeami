@@ -59,7 +59,9 @@ in {
       groups.seerr = {};
     };
 
-    sops.secrets."environment-file/seerr" = {};
+    sops.secrets."environment-file/seerr" = {
+      restartUnits = ["seerr.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "seerr" "/var/lib/seerr" "700")

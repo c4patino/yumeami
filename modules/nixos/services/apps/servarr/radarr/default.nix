@@ -65,7 +65,9 @@ in {
       groups.radarr = {};
     };
 
-    sops.secrets."environment-file/radarr" = {};
+    sops.secrets."environment-file/radarr" = {
+      restartUnits = ["radarr.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "radarr" "/var/lib/radarr" "700")
