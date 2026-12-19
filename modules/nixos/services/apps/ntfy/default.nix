@@ -59,6 +59,8 @@ in {
       }
     ];
 
-    sops.secrets."environment-file/ntfy" = {};
+    sops.secrets."environment-file/ntfy" = {
+      restartUnits = ["ntfy-sh.service"];
+    };
   };
 }

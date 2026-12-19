@@ -47,7 +47,9 @@ in {
       })
     ];
 
-    sops.secrets."environment-file/asciinema" = {};
+    sops.secrets."environment-file/asciinema" = {
+      restartUnits = ["asciinema-server.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "asciinema" "/var/lib/asciinema" "700")

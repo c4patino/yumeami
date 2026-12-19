@@ -71,7 +71,9 @@ in {
 
     sops.secrets = {
       "autobrr" = {};
-      "environment-file/autobrr" = {};
+      "environment-file/autobrr" = {
+        restartUnits = ["autobrr.service"];
+      };
     };
 
     users = {

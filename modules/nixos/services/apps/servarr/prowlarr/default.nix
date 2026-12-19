@@ -65,7 +65,9 @@ in {
       groups.prowlarr = {};
     };
 
-    sops.secrets."environment-file/prowlarr" = {};
+    sops.secrets."environment-file/prowlarr" = {
+      restartUnits = ["prowlarr.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "prowlarr" "/var/lib/prowlarr" "700")

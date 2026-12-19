@@ -79,7 +79,9 @@ in {
       (mkPersistDir config "unpackerr" "/var/lib/unpackerr" "700")
     ];
 
-    sops.secrets."environment-file/unpackerr" = {};
+    sops.secrets."environment-file/unpackerr" = {
+      restartUnits = ["unpackerr.service"];
+    };
 
     systemd.services.radarr.upholds = optional (builtins.elem "radarr" enabledStarrServices) "unpackerr.service";
     systemd.services.sonarr.upholds = optional (builtins.elem "sonarr" enabledStarrServices) "unpackerr.service";

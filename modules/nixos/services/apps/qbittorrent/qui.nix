@@ -57,7 +57,9 @@ in {
     };
 
     sops.secrets = {
-      "environment-file/qui" = {};
+      "environment-file/qui" = {
+        restartUnits = ["qui.service"];
+      };
       "qui" = {};
     };
 

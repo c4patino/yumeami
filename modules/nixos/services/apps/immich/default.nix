@@ -53,7 +53,9 @@ in {
       immich-machine-learning = waitForNetwork;
     };
 
-    sops.secrets."environment-file/immich" = {};
+    sops.secrets."environment-file/immich" = {
+      restartUnits = ["immich-server.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "immich" "/var/lib/immich" "700")

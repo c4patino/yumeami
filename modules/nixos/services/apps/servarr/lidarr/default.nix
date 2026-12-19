@@ -65,7 +65,9 @@ in {
       groups.lidarr = {};
     };
 
-    sops.secrets."environment-file/lidarr" = {};
+    sops.secrets."environment-file/lidarr" = {
+      restartUnits = ["lidarr.service"];
+    };
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "lidarr" "/var/lib/lidarr" "700")
