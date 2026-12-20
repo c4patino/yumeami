@@ -445,6 +445,11 @@ in {
                           url = "https://seerr.cpatino.com";
                         }
                         {
+                          title = "home-assistant";
+                          icon = "si:homeassistant";
+                          url = "https://homeassistant.yumeami.sh";
+                        }
+                        {
                           title = "lidarr";
                           icon = "si:spotify";
                           url = "https://lidarr.yumeami.sh";

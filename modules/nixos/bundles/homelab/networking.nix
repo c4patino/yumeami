@@ -188,6 +188,14 @@ in {
             port = 9000;
             internal = true;
           };
+          homeassistant = {
+            port = 8123;
+            internal = true;
+            websocket = {
+              enable = true;
+              path = "";
+            };
+          };
         };
       };
     };

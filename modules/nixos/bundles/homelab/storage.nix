@@ -16,6 +16,7 @@ in {
           shiori = [
             "autobrr"
             "bazarr"
+            "homeassistant"
             "lidarr"
             "lidarr-log"
             "prowlarr"
