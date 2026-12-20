@@ -23,13 +23,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "proxysql";
-  version = "3.0.13";
+  version = "3.0.14";
 
   src = fetchFromGitHub {
     owner = "sysown";
     repo = "proxysql";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-80J0bJkZ7HzHsecRZ2HH5WGv9PVxB4NPZAFaNaKc1tM=";
+    hash = "sha256-4IiQrSn9C1+RIO3rdWouI/PXUaZXiHNgm+E+Zn0jLy8=";
   };
 
   nativeBuildInputs = [
@@ -98,10 +98,10 @@ stdenv.mkDerivation (finalAttrs: {
     # OpenSSL's ./config execs ./Configure, whose `#!/usr/bin/env perl` shebang
     # does not exist in the build sandbox. Repack the archive with patched
     # shebangs and refresh the checksum used by verify-source.bash.
-    updateArchive deps/libssl openssl-3.5.9.tar.gz true
+    updateArchive deps/libssl openssl-3.5.10.tar.gz true
     (
       cd deps/libssl
-      sha256sum openssl-3.5.9.tar.gz > openssl-3.5.9.tar.gz.sha256
+      sha256sum openssl-3.5.10.tar.gz > openssl-3.5.10.tar.gz.sha256
     )
 
     substituteInPlace deps/Makefile \
