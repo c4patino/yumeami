@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   namespace,
   ...
@@ -9,12 +8,6 @@
 in {
   imports = [
     ./hardware-configuration.nix
-
-    inputs.disko.nixosModules.default
-    (import ../../disko.nix {
-      main = "/dev/vda";
-      swapSize = "0";
-    })
   ];
 
   ${namespace} = {
@@ -24,7 +17,15 @@ in {
       server = enabled;
     };
 
-    hardware.bootloader = mkForce disabled;
+    hardware = {
+      bootloader = mkForce disabled;
+
+      disko = {
+        enable = true;
+        main = "/dev/vda";
+        swapSize = null;
+      };
+    };
 
     services.networking = {
       ddclient = {

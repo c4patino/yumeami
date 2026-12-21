@@ -57,11 +57,13 @@ cd ~/dotfiles
 # Unlock git-crypt secrets if you have the key (age keys, sops files)
 git-crypt unlock
 
-# Partition and format drives using disko
-# Replace <device> with your disk device (e.g., sda, nvme0n1)
+# Partition and format drives using the host's disko layout
+# Replace <system-name> with one of: arisu, kokoro, shiori, chibi, tsuki, tobira
+# The disks come from `hardware.disko` in systems/<arch>/<system-name>/default.nix,
+# so check that `main` (and `extras`, if any) match this machine first
 sudo nix --experimental-features "flakes nix-command pipe-operators" run github:nix-community/disko -- \
-    --mode disko ~/dotfiles/systems/disko.nix \
-    --arg main '"/dev/<device>"'
+    --mode destroy,format,mount \
+    --flake ~/dotfiles#<system-name>
 sudo zfs snapshot zroot/root@blank
 
 # Copy configuration to the persistent storage
@@ -117,8 +119,9 @@ Requirements:
   stage does not support Wi-Fi)
 - It is running a Linux distro with kexec support and at least 1 GB of RAM, or
   it has booted the [hikari](#building-the-installer-iso-hikari) ISO
-- The disk devices hardcoded in `systems/<arch>/<hostname>/default.nix` (e.g.
-  `/dev/nvme0n1`) match the target machine
+- The disk devices set in `hardware.disko` in
+  `systems/<arch>/<hostname>/default.nix` (e.g. `/dev/nvme0n1`) match the
+  target machine
 - `git-crypt unlock` has been run locally so the build can read secrets
 
 ```bash

@@ -9,15 +9,6 @@
 in {
   imports = [
     ./hardware-configuration.nix
-
-    inputs.disko.nixosModules.default
-    (import ../../disko.nix {
-      main = "/dev/nvme0n1";
-      extras = [
-        "/dev/nvme1n1"
-        "/dev/nvme2n1"
-      ];
-    })
   ];
 
   ${namespace} = {
@@ -28,6 +19,15 @@ in {
     };
 
     hardware = {
+      disko = {
+        enable = true;
+        main = "/dev/nvme0n1";
+        extras = [
+          "/dev/nvme1n1"
+          "/dev/nvme2n1"
+        ];
+      };
+
       nvidia = enabled;
     };
 

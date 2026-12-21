@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   namespace,
   ...
@@ -9,9 +8,6 @@
 in {
   imports = [
     ./hardware-configuration.nix
-
-    inputs.disko.nixosModules.default
-    (import ../../disko.nix {main = "/dev/nvme0n1";})
   ];
 
   ${namespace} = {
@@ -27,6 +23,11 @@ in {
     };
 
     hardware = {
+      disko = {
+        enable = true;
+        main = "/dev/nvme0n1";
+      };
+
       amd = enabled;
     };
 

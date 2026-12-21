@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   namespace,
   ...
@@ -9,9 +8,6 @@
 in {
   imports = [
     ./hardware-configuration.nix
-
-    inputs.disko.nixosModules.default
-    (import ../../disko.nix {main = "/dev/mmcblk1";})
   ];
 
   ${namespace} = {
@@ -19,6 +15,11 @@ in {
       common = enabled;
       homelab = enabled;
       server = enabled;
+    };
+
+    hardware.disko = {
+      enable = true;
+      main = "/dev/mmcblk1";
     };
 
     services = {

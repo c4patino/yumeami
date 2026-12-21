@@ -9,12 +9,6 @@
 in {
   imports = [
     ./hardware-configuration.nix
-
-    inputs.disko.nixosModules.default
-    (import ../../disko.nix {
-      main = "/dev/nvme0n1";
-      size = "512G";
-    })
   ];
 
   ${namespace} = {
@@ -25,6 +19,12 @@ in {
     };
 
     hardware = {
+      disko = {
+        enable = true;
+        main = "/dev/nvme0n1";
+        size = "512G";
+      };
+
       battery = enabled;
       # TODO: re-enable these when linuxPackages reaches kernel >v6.19.0
       # camera = enabled;
