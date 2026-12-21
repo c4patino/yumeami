@@ -24,7 +24,7 @@ in {
 
   networking = {
     hostName = "komorebi";
-    hostId = "c6cc4687";
+    hostId = "fb1deeea";
   };
 
   system.stateVersion = "26.11";

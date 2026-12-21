@@ -14,7 +14,7 @@ in {
 
   networking = {
     hostName = "arisu-windows";
-    hostId = "c6cc4687";
+    hostId = "2e70b4a8";
   };
 
   system.stateVersion = "26.11";
