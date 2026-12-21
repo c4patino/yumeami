@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   namespace,
   ...
@@ -7,10 +6,6 @@
   inherit (lib) mkForce;
   inherit (lib.${namespace}) enabled;
 in {
-  imports = [
-    inputs.nixos-wsl.nixosModules.default
-  ];
-
   ${namespace} = {
     bundles = {
       common = enabled;
