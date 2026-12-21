@@ -61,4 +61,6 @@ in {
     hostName = "kokoro";
     hostId = "41f4c357";
   };
+
+  system.stateVersion = "26.11";
 }

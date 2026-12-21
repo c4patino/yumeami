@@ -18,4 +18,6 @@ in {
   home.packages = with pkgs; [
     nvtopPackages.amd
   ];
+
+  home.stateVersion = "26.11";
 }

@@ -97,4 +97,6 @@ in {
 
     helix-cli
   ];
+
+  home.stateVersion = "26.11";
 }

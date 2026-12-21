@@ -75,5 +75,7 @@ in {
         "${inputs.self}/secrets/crypt/opencode/komorebi.json"
         |> mkForce;
     };
+
+    stateVersion = "26.11";
   };
 }

@@ -70,4 +70,6 @@ in {
     hostName = "tobira";
     hostId = "1042eb21";
   };
+
+  system.stateVersion = "26.11";
 }
