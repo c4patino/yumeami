@@ -25,17 +25,26 @@ structure.
 
 ```
 .
-├── flake.nix              # Main flake configuration
-├── homes/                 # Home-manager configurations
-│   ├── aarch64-linux/     # ARM architecture systems
-│   └── x86_64-linux/      # x86 architecture systems
+├── flake.nix              # Flake inputs and snowfall-lib entry point
+├── deploy.nix             # deploy-rs nodes
+├── devenv.nix             # Development environment for this repository
+├── .forgejo/workflows/    # CI: formatting and Terraform apply
+├── homes/                 # Home-manager configurations, per <user>@<host>
+│   ├── aarch64-linux/
+│   └── x86_64-linux/
+├── infra/                 # Terraform for Cloudflare, Tailscale and DigitalOcean
+├── inputs/                # Git submodules (dotfiles assets, yumevim-nix)
 ├── lib/                   # Shared library functions
-├── modules/               # Modular configurations
-│   ├── home/              # Home-manager modules
-│   └── nixos/             # NixOS system modules
-├── secrets/               # Encrypted secrets (git-crypt)
-├── shells/                # Development shell environments
-└── systems/               # NixOS system configurations
+├── modules/
+│   ├── home/              # Home-manager modules and bundles
+│   └── nixos/             # NixOS modules and bundles
+├── overlays/              # Package overlays and custom packages
+├── secrets/
+│   ├── crypt/             # git-crypt encrypted files (age keys, CA, configs)
+│   └── sops/              # sops-encrypted secrets, per host and shared
+├── shells/                # Development shells (latex, presenterm)
+├── systems/               # NixOS host configurations, per <arch>/<host>
+└── templates/             # `nix flake init` templates (devenv, LaTeX papers)
 ```
 
 ## Prerequisites
@@ -66,12 +75,18 @@ sudo nix --experimental-features "flakes nix-command pipe-operators" run github:
     --flake ~/dotfiles#<system-name>
 sudo zfs snapshot zroot/root@blank
 
-# Copy configuration to the persistent storage
-sudo cp ~/dotfiles /mnt/persist
+# Copy the configuration into the persisted home directory, where impermanence
+# bind-mounts it to ~/dotfiles and sops expects the host's age key
+sudo mkdir -p /mnt/persist/home/c4patino
+sudo cp -a ~/dotfiles /mnt/persist/home/c4patino/dotfiles
 
 # Install NixOS with the configuration for your system
 # Replace <system-name> with one of: arisu, kokoro, shiori, chibi, tsuki, tobira
 sudo nixos-install --root /mnt --flake ~/dotfiles#<system-name> --option extra-experimental-features "flakes nix-command pipe-operators"
+
+# Hand the copied configuration to c4patino, who only exists once the
+# system has been installed
+sudo nixos-enter --root /mnt -c 'chown -R c4patino:users /persist/home/c4patino'
 ```
 
 ### Installing a WSL Host
@@ -186,17 +201,17 @@ To customize a configuration for your own use:
 
 ## Features
 
-- **Impermanence**: ZFS snapshot-based system with persistent directories for clean reboots
-- **Dynamic backgrounds**: Variety-powered slideshow for ever-changing wallpapers
-- **Development environments**: Preconfigured setups for various programming languages
-- **Neovim**: Highly customized configuration for efficient coding
-- **Various editors**: Native Vim shortcut support and configurations
-- **Yazi**: Fast, terminal-based file manager
-- **Eww task bar**: Minimal and versatile task bar interface
-- **Spotify**: Seamless Spotify integration
-- **Anyrun**: Intuitive application launcher
-- **Kitty terminal**: Customized themes and keybindings
-- **Zoxide**: Enhanced terminal navigation with zoxide
+- **Impermanence**: ZFS root rolled back to a blank snapshot on every boot, with state persisted explicitly under `/persist`
+- **Declarative disks**: Per-host disko layouts through `hardware.disko`, installable by hand or with nixos-anywhere
+- **Secrets**: sops-nix with per-host age keys, and git-crypt for bootstrap material
+- **Homelab**: A service registry that places services on hosts and wires up DNS (Blocky, Unbound), the Apache reverse proxy, Tailscale-only firewalling and shared PostgreSQL/MariaDB
+- **Self-hosted apps**: Forgejo, Immich, Jellyfin and the \*arr stack, Vaultwarden, Seafile, ntfy, Grafana and Prometheus, among others
+- **Deployment**: deploy-rs for NixOS hosts, and Terraform for Cloudflare, Tailscale and DigitalOcean applied from Forgejo Actions
+- **Desktop**: Hyprland with the Noctalia shell for the bar, launcher and wallpapers, greetd and Stylix theming
+- **Neovim**: Configured through [yumevim-nix](https://git.cpatino.com/c4patino/yumevim-nix)
+- **Shell**: Nushell and Zsh with Starship, Carapace, fzf and zoxide
+- **Terminal tools**: Kitty, Yazi, spotify-player, lazygit and btop
+- **Project templates**: `nix flake init` templates for devenv and devshell projects and LaTeX papers
 
 ## Formatter Setup
 
@@ -273,9 +288,9 @@ home-manager switch --flake ~/dotfiles#<user>@<hostname>
 
 Here are some related projects that are used in this configuration
 
-- [neovim-config](https://github.com/c4patino/neovim-config)
-- [nixvim-config](https://github.com/c4patino/nixvim-config)
-- [dotfiles](https://github.com/c4patino/dotfiles)
+- [yumevim-nix](https://git.cpatino.com/c4patino/yumevim-nix): Neovim configuration
+- [dotfiles](https://git.cpatino.com/c4patino/dotfiles): Non-Nix config files and assets used by the modules
+- [snowfallorg-lib](https://git.cpatino.com/c4patino/snowfallorg-lib): Fork of snowfall-lib that structures this flake
 
 ## License
 
