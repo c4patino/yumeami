@@ -19,7 +19,9 @@ with lib; rec {
   #@ Type -> Any -> String
   mkOpt' = type: default: mkOpt type default null;
 
-  ## Create a required NixOS module option (no default).
+  ## Create a NixOS module option that callers are expected to set. It defaults
+  ## to null rather than having no default, so an unset value only fails where
+  ## it is used.
   ##
   ## ```nix
   ## lib.mkRequiredOpt nixpkgs.lib.types.str "Description of my option."
@@ -44,7 +46,7 @@ with lib; rec {
   ## Create a boolean NixOS module option without a description.
   ##
   ## ```nix
-  ## lib.mkBoolOpt true
+  ## lib.mkBoolOpt' true
   ## ```
   ##
   #@ Type -> Any -> String
@@ -130,7 +132,7 @@ with lib; rec {
   ## Quickly disable an option.
   ##
   ## ```nix
-  ## services.nginx = enabled;
+  ## services.nginx = disabled;
   ## ```
   ##
   #@ false
@@ -210,7 +212,7 @@ with lib; rec {
 
   ## Resolve the IP address of a given host from a devices attribute set.
   ##
-  ## @param devices A set mapping hostnames to their configuration (must include `IP`).
+  ## @param devices A set mapping hostnames to their configuration (must include `ip`).
   ## @param node    The hostname to resolve.
   ## @return        The IP address for the given node.
   ## @throws        If the node is not defined in the devices set.
@@ -261,10 +263,10 @@ with lib; rec {
 
   ## Return whether a given host is a gateway from a devices attribute set.
   ##
-  ## @param devices A set mapping hostnames to their configuration (must include `IP`).
-  ## @param node    The hostname to resolve.
-  ## @return        The IP address for the given node.
-  ## @throws        If the node is not defined in the devices set.
+  ## @param devices A set mapping hostnames to their configuration.
+  ## @param node    The hostname to check.
+  ## @return        true if the node has `gateway.enable` set; false otherwise,
+  ##                including when the node is not in the devices set.
   isGateway = devices: node:
     if builtins.hasAttr node devices
     then devices.${node}.gateway.enable or false
@@ -361,11 +363,11 @@ with lib; rec {
     then throw "Conflict: Folder '${folder}' is listed in both shares and mounts. Please resolve."
     else null;
 
-  ## Attempt to read a JSON file and return null of not valid JSON.
+  ## Attempt to read a JSON file, falling back to an empty set if it does not
+  ## parse.
   ##
-  ## @param path  path to the json file to read
-  ##
-  ## @return      JSON if valid; returns {} if invalid JSON.
+  ## @param path  Path to the JSON file to read.
+  ## @return      The parsed JSON if valid; {} otherwise.
   readJsonOrEmpty = path: let
     result =
       path
