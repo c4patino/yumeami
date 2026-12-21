@@ -377,25 +377,17 @@ with lib; rec {
     then result.value
     else {};
 
-  ## Safe get for deeply nested keys
+  ## Safe get for deeply nested keys. Unlike `getAttrByNamespace`, a missing
+  ## key yields null instead of throwing.
   ##
-  ## @param pathStr   dot-separated list for the nested attribute to retrieve
-  ## @param attrs     attribute list for getting the keys
-  ## @return          attribute value if found; otherwise null
-  getIn = pathStr: attrs: let
-    path = splitString "." pathStr;
-    go = attrs: p:
-      if p == []
-      then attrs
-      else let
-        key = builtins.head p;
-        rest = builtins.tail p;
-      in
-        if builtins.hasAttr key attrs
-        then go (attrs.${key}) rest
-        else null;
-  in
-    go attrs path;
+  ## ```nix
+  ## getIn "seafile.password" secrets
+  ## ```
+  ##
+  ## @param pathStr   Dot-separated path of the nested attribute to retrieve.
+  ## @param attrs     Attribute set to query.
+  ## @return          The attribute value if found; otherwise null.
+  getIn = pathStr: attrs: attrByPath (splitString "." pathStr) null attrs;
 
   ## Collect every declaration of a service across all hosts, ordered by
   ## precedence: lowest `priority` first; ties break alphabetically by hostname.
