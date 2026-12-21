@@ -330,16 +330,17 @@ with lib; rec {
   ## Generate systemd `wants` and `after` ordering so a unit starts only once
   ## the network stack is online and the Tailscale mesh is up. Services that
   ## dial other hosts via their `100.x` Tailscale address must wait on
-  ## `tailscaled.service`, which itself only starts after
-  ## `NetworkManager-wait-online.service`, i.e. after `network-online.target`.
+  ## `tailscale-online.service`, not `tailscaled.service`: the daemon reports
+  ## "started" a few seconds before it has logged in and installed routes, so
+  ## early connections to tailnet peers hang or fail.
   ##
   ## Reference as a unit attribute set in `systemd.services.<name>`, e.g.
   ## `waitForNetwork // { serviceConfig = {...}; }`.
   ##
   #@ AttrSet
   waitForNetwork = {
-    wants = ["network-online.target" "tailscaled.service"];
-    after = ["network-online.target" "tailscaled.service"];
+    wants = ["network-online.target" "tailscale-online.service"];
+    after = ["network-online.target" "tailscale-online.service"];
   };
 
   ## Check for configuration conflicts between mount and share declarations.

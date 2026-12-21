@@ -6,7 +6,7 @@
   ...
 }: let
   inherit (lib) mkIf mkMerge;
-  inherit (lib.${namespace}) getAttrByNamespace hostHasService mkPersistDir resolveDatabaseHost resolveDatabaseIP resolveServicePort;
+  inherit (lib.${namespace}) getAttrByNamespace hostHasService mkPersistDir resolveDatabaseHost resolveDatabaseIP resolveServicePort waitForNetwork;
   inherit (config.networking) hostName;
 
   networkCfg = getAttrByNamespace config "${namespace}.services.networking";
@@ -44,6 +44,7 @@ in {
         requires = ["postgresql.service"];
         serviceConfig.RestartSec = "1s";
       })
+      (mkIf (dbHost != hostName) waitForNetwork)
     ];
 
     users = {

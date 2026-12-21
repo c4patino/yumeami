@@ -10,6 +10,7 @@
   cfg = getAttrByNamespace config base;
 in {
   imports = [
+    ./online.nix
     ./recovery.nix
   ];
 

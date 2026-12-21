@@ -30,8 +30,8 @@ in {
             "actimeo=60"
             "noatime"
             "x-systemd.automount"
-            "x-systemd.after=network-online.target tailscaled.service"
-            "x-systemd.wants=tailscaled.service"
+            "x-systemd.after=network-online.target tailscale-online.service"
+            "x-systemd.wants=tailscale-online.service"
           ];
         };
       };
