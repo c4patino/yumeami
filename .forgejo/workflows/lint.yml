@@ -74,3 +74,38 @@ jobs:
           git add -A
           git commit -S -m "style: autoformatting all files with treefmt"
           git push "https://${FORGEJO_TOKEN}@git.cpatino.com/${FORGEJO_REPOSITORY}.git" HEAD:main
+  flake-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v6.0.1
+      - name: install nix
+        uses: https://github.com/cachix/install-nix-action@v31.11.0
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+          extra_nix_config: |
+            experimental-features = nix-command flakes pipe-operators
+      - name: restore and save nix store
+        uses: https://github.com/nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}-check
+          restore-prefixes-first-match: nix-${{ runner.os }}
+          gc-max-store-size-linux: 5G
+      - name: set up nix-community cachix
+        uses: https://github.com/cachix/cachix-action@v17
+        with:
+          name: nix-community
+      - name: import gpg key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GIT_CRYPT_GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GPG_PRIVATE_KEY" ]]; then
+            echo "GPG_PRIVATE_KEY is empty or unavailable"
+            exit 1
+          fi
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+      - name: unlock git-crypt secrets
+        run: nix run nixpkgs#git-crypt -- unlock
+      - name: evaluate all flake outputs
+        run: nix flake check --no-build
