@@ -37,7 +37,7 @@ in {
         ".agents/skills/gh".source = "${pkgs.gh-skill}";
         ".agents/skills/gh-stack".source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
         ".agents/skills/grill-me".source = inputs.dotfiles + "/.config/opencode/skills/grill-me";
-        ".agents/skills/humanizer".source = inputs.dotfiles + "/.config/opencode/skills/humanizer";
+        ".agents/skills/humanizer".source = "${pkgs.humanizer-skill}";
         ".agents/skills/jira-cli".source = "${pkgs.jira-cli-skill}";
         ".agents/skills/nixos".source = inputs.dotfiles + "/.config/opencode/skills/nixos";
         ".agents/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
