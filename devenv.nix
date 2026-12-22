@@ -12,4 +12,13 @@
     taplo
     yaml-language-server
   ];
+
+  git-hooks.hooks = {
+    nix-fmt = {
+      enable = true;
+      pass_filenames = true;
+      name = "nix fmt";
+      entry = "nix fmt --";
+    };
+  };
 }
