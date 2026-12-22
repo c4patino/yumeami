@@ -27,7 +27,7 @@ in {
         color_theme = "tokyonight_night";
         proc_mem_bytes = true;
         proc_tree = true;
-        show_gpu_info = true;
+        show_gpu_info = "Auto";
         temp_scale = "C";
       };
     };
