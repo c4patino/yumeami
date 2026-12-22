@@ -363,22 +363,6 @@ with lib; rec {
     then throw "Conflict: Folder '${folder}' is listed in both shares and mounts. Please resolve."
     else null;
 
-  ## Attempt to read a JSON file, falling back to an empty set if it does not
-  ## parse.
-  ##
-  ## @param path  Path to the JSON file to read.
-  ## @return      The parsed JSON if valid; {} otherwise.
-  readJsonOrEmpty = path: let
-    result =
-      path
-      |> builtins.readFile
-      |> builtins.fromJSON
-      |> builtins.tryEval;
-  in
-    if result.success
-    then result.value
-    else {};
-
   ## Safe get for deeply nested keys. Unlike `getAttrByNamespace`, a missing
   ## key yields null instead of throwing.
   ##

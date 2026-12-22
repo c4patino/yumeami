@@ -5,8 +5,8 @@
   namespace,
   ...
 }: let
-  inherit (lib) concatStringsSep genAttrs getAttr hasAttr mkIf;
-  inherit (lib.${namespace}) getAttrByNamespace getIn mkPersistDir readJsonOrEmpty;
+  inherit (lib) concatStringsSep genAttrs getAttr hasAttr importJSON mkIf;
+  inherit (lib.${namespace}) getAttrByNamespace getIn mkPersistDir;
   inherit (config.networking) hostName;
   base = "${namespace}.services.storage.postgresql";
   cfg = getAttrByNamespace config base;
@@ -53,7 +53,7 @@ in {
         {
           name = "pgbouncer_auth";
           ensureClauses = let
-            secrets = readJsonOrEmpty "${inputs.self}/secrets/crypt/postgresql.json";
+            secrets = importJSON "${inputs.self}/secrets/crypt/postgresql.json";
             hash = getIn "pgbouncer_auth.hash" secrets;
           in {
             login = true;

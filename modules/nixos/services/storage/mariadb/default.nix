@@ -6,8 +6,8 @@
   pkgs,
   ...
 }: let
-  inherit (lib) concatStringsSep getAttr hasAttr mkIf optionalString types;
-  inherit (lib.${namespace}) getAttrByNamespace getIn mkOptAttrset mkOptionsWithNamespace mkPersistRootDir mkDatabaseUtils readJsonOrEmpty;
+  inherit (lib) concatStringsSep getAttr hasAttr importJSON mkIf optionalString types;
+  inherit (lib.${namespace}) getAttrByNamespace getIn mkOptAttrset mkOptionsWithNamespace mkPersistRootDir mkDatabaseUtils;
   inherit (config.networking) hostName;
   base = "${namespace}.services.storage.mariadb";
   cfg = getAttrByNamespace config base;
@@ -59,7 +59,7 @@ in {
       };
 
       mariadb-setup = let
-        secrets = readJsonOrEmpty "${inputs.self}/secrets/crypt/mariadb.json";
+        secrets = importJSON "${inputs.self}/secrets/crypt/mariadb.json";
       in {
         description = "MariaDB application user setup";
         requires = ["mysql.service"];

@@ -6,8 +6,8 @@
   pkgs,
   ...
 }: let
-  inherit (lib) concatStringsSep getAttr hasAttr mkIf types;
-  inherit (lib.${namespace}) getAttrByNamespace getIn mkOptAttrset mkOptionsWithNamespace mkPersistDir mkDatabaseUtils readJsonOrEmpty;
+  inherit (lib) concatStringsSep getAttr hasAttr importJSON mkIf types;
+  inherit (lib.${namespace}) getAttrByNamespace getIn mkOptAttrset mkOptionsWithNamespace mkPersistDir mkDatabaseUtils;
   inherit (config.networking) hostName;
   base = "${namespace}.services.storage.postgresql";
   cfg = getAttrByNamespace config base;
@@ -60,7 +60,7 @@ in {
             name = prefix;
             ensureDBOwnership = true;
             ensureClauses = let
-              secrets = readJsonOrEmpty "${inputs.self}/secrets/crypt/postgresql.json";
+              secrets = importJSON "${inputs.self}/secrets/crypt/postgresql.json";
             in {
               login = true;
               password = getIn "${prefix}.hash" secrets;

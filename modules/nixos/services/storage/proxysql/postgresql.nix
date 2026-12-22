@@ -5,8 +5,8 @@
   namespace,
   ...
 }: let
-  inherit (lib) getAttr hasAttr mkIf;
-  inherit (lib.${namespace}) getAttrByNamespace getIn mkDatabaseUtils readJsonOrEmpty;
+  inherit (lib) getAttr hasAttr importJSON mkIf;
+  inherit (lib.${namespace}) getAttrByNamespace getIn mkDatabaseUtils;
   inherit (config.networking) hostName;
   base = "${namespace}.services.storage.postgresql";
   cfg = getAttrByNamespace config base;
@@ -17,7 +17,7 @@ in {
   config = mkIf (hasAttr hostName cfg.databases && cfg.databases.${hostName} != []) (let
     databases = getAttr hostName cfg.databases;
     db = mkDatabaseUtils databases;
-    secrets = readJsonOrEmpty "${inputs.self}/secrets/crypt/postgresql.json";
+    secrets = importJSON "${inputs.self}/secrets/crypt/postgresql.json";
   in {
     ${namespace}.services.storage.proxysql = {
       settings = {
