@@ -50,7 +50,6 @@ in {
           core = {
             editor = "nvim";
             fileMode = false;
-            hooksPath = "${config.home.homeDirectory}/.config/git/hooks";
             pager = "delta";
           };
           init.defaultBranch = "main";
@@ -105,13 +104,6 @@ in {
     };
 
     home = {
-      file = {
-        ".config/git/hooks/commit-msg" = {
-          source = import ./commit-msg.nix {inherit pkgs;};
-          executable = true;
-        };
-      };
-
       packages = with pkgs; [
         delta
         git-absorb
