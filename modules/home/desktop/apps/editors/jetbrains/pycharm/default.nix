@@ -17,7 +17,7 @@ in {
 
   config = mkIf cfg.enable {
     home = {
-      packages = with pkgs; [pycharm-professional];
+      packages = with pkgs; [pycharm];
 
       file.".ideavimrc" = {
         source = inputs.dotfiles + "/.ideavimrc";

@@ -12,12 +12,12 @@
   cfg = getAttrByNamespace config base;
 in {
   options = mkOptionsWithNamespace base {
-    enable = mkEnableOption "Idea";
+    enable = mkEnableOption "IntelliJ IDEA";
   };
 
   config = mkIf cfg.enable {
     home = {
-      packages = with pkgs; [intellij-idea-ultimate];
+      packages = with pkgs; [intellij-idea];
 
       file.".ideavimrc" = {
         source = inputs.dotfiles + "/.ideavimrc";
