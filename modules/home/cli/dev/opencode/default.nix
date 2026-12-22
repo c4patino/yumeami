@@ -36,7 +36,8 @@ in {
         ".agents/skills/devenv".source = inputs.dotfiles + "/.config/opencode/skills/devenv";
         ".agents/skills/gh".source = "${pkgs.gh-skill}";
         ".agents/skills/gh-stack".source = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
-        ".agents/skills/grill-me".source = inputs.dotfiles + "/.config/opencode/skills/grill-me";
+        ".agents/skills/grill-me".source = "${pkgs.grill-me-skill}";
+        ".agents/skills/grilling".source = "${pkgs.grilling-skill}";
         ".agents/skills/humanizer".source = "${pkgs.humanizer-skill}";
         ".agents/skills/jira-cli".source = "${pkgs.jira-cli-skill}";
         ".agents/skills/nixos".source = "${pkgs.nixos-skill}";
