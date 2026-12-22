@@ -215,10 +215,15 @@ To customize a configuration for your own use:
 
 ## Formatter Setup
 
-This project uses [treefmt-nix](https://github.com/numtide/treefmt-nix) to orchestrate formatters for Nix and Lua files:
+This project uses [treefmt-nix](https://github.com/numtide/treefmt-nix) to run these formatters:
 
 - **alejandra** for Nix
 - **stylua** for Lua
+- **prettier** for Markdown, JSON and other web formats
+- **taplo** for TOML
+- **terraform** for Terraform
+- **yamlfmt** for YAML
+- **keep-sorted** for lists wrapped in keep-sorted comment markers
 
 ### Usage
 
@@ -228,17 +233,35 @@ This project uses [treefmt-nix](https://github.com/numtide/treefmt-nix) to orche
 nix fmt
 ```
 
-#### Check formatting (for CI or local validation)
+#### Check formatting without changing files
 
 ```sh
-nix flake check
+nix fmt -- --ci
 ```
+
+#### Pre-commit hook
+
+The devenv shell defines a pre-commit hook that runs `nix fmt` on staged files.
+Entering the shell (for example through direnv) installs it into
+`.git/hooks/pre-commit` with [prek](https://github.com/j178/prek), and from
+then on it runs on every commit.
+
+### CI
+
+The lint workflow in `.forgejo/workflows/lint.yml` runs two jobs on every push
+to `main`:
+
+- `nix fmt -- --ci`, which fails if any file is not formatted
+- `nix flake check --no-build`, which evaluates every host and output without
+  building them
+
+Deploys wait for both jobs to pass.
 
 ### Configuration
 
-Formatters are configured in `flake.nix` and `treefmt.nix`.
-
-- To add more formatters, edit `treefmt.nix` and update the `programs` section.
+Formatters are configured in the `treefmtConfig` block in `flake.nix`. To add a
+formatter, enable it under `programs` there. `.forgejo/`, `inputs/` and
+`secrets/` are excluded.
 
 ### Troubleshooting
 
