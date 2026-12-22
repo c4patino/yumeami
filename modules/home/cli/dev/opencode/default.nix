@@ -39,7 +39,7 @@ in {
         ".agents/skills/grill-me".source = inputs.dotfiles + "/.config/opencode/skills/grill-me";
         ".agents/skills/humanizer".source = "${pkgs.humanizer-skill}";
         ".agents/skills/jira-cli".source = "${pkgs.jira-cli-skill}";
-        ".agents/skills/nixos".source = inputs.dotfiles + "/.config/opencode/skills/nixos";
+        ".agents/skills/nixos".source = "${pkgs.nixos-skill}";
         ".agents/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
         ".agents/skills/pr".source = inputs.dotfiles + "/.config/opencode/skills/pr";
         ".agents/skills/swe-multimodal-task-authoring".source = "${inputs.self}/secrets/crypt/opencode/skills/swe-multimodal-task-authoring";
