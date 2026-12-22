@@ -92,7 +92,7 @@ in {
             };
           }
           {
-            condition = "gitdir:~/dotfiles/";
+            condition = "gitdir:${config.${namespace}.bundles.common.path}/";
             contents = {
               core.excludesFile =
                 pkgs.writeText "gitignore-dotfiles"

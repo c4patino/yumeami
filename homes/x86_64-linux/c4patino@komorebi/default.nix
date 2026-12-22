@@ -60,10 +60,10 @@ in {
   };
 
   sops.secrets = {
-    "azure-devops/package".sopsFile = "${inputs.self}/secrets/sops/${host}.yaml";
-    "bifrost/auth".sopsFile = "${inputs.self}/secrets/sops/${host}.yaml";
-    "hangfire/password".sopsFile = "${inputs.self}/secrets/sops/${host}.yaml";
-    "hangfire/username".sopsFile = "${inputs.self}/secrets/sops/${host}.yaml";
+    "azure-devops/package".sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${host}.yaml";
+    "bifrost/auth".sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${host}.yaml";
+    "hangfire/password".sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${host}.yaml";
+    "hangfire/username".sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${host}.yaml";
   };
 
   home = {

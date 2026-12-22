@@ -60,7 +60,10 @@ in {
         };
       };
 
-      age.keyFile = mkDefault "/persist${c4patino.home}/dotfiles/secrets/crypt/age/${hostName}/keys.txt";
+      age.keyFile = let
+        inherit (cfg) cryptPath;
+      in
+        mkDefault "/persist${cryptPath}/age/${hostName}/keys.txt";
     };
   };
 }

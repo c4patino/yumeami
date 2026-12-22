@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   namespace,
   ...
@@ -57,7 +56,7 @@ in {
 
     sops.secrets = let
       inherit (config.networking) hostName;
-      sopsFolder = "${inputs.self}/secrets/sops";
+      sopsFolder = "${config.${namespace}.bundles.common.sopsPath}";
     in
       [
         "ssl/syncthing/cert"

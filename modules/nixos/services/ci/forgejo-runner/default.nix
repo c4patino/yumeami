@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   namespace,
   ...
@@ -83,7 +82,7 @@ in {
     sops.secrets = let
       mkConnectionSecret = name: _: {
         "forgejo/runner/${name}" = {
-          sopsFile = "${inputs.self}/secrets/sops/${hostName}.yaml";
+          sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${hostName}.yaml";
         };
       };
     in

@@ -326,7 +326,7 @@ in {
         |> map (name: {
           inherit name;
           value = {
-            sopsFile = "${inputs.self}/secrets/sops/${hostName}.yaml";
+            sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${hostName}.yaml";
             owner = wwwrun.name;
             group = wwwrun.group;
           };

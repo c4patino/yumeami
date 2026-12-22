@@ -24,10 +24,10 @@ in {
       ];
 
       file = let
-        crypt = "${config.snowfallorg.user.home.directory}/dotfiles/secrets/crypt";
+        inherit (config.${namespace}.bundles.common) cryptPath;
       in {
         ".config/harlequin/config.toml".source =
-          "${crypt}/harlequin.toml"
+          "${cryptPath}/harlequin.toml"
           |> config.lib.file.mkOutOfStoreSymlink;
 
         ".config/odbc/.odbcinst.ini".text = ''

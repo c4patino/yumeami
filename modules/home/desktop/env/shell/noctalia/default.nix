@@ -37,7 +37,7 @@ in {
 
       file.".assets/desktops/" = {
         source =
-          "${config.snowfallorg.user.home.directory}/dotfiles/inputs/dotfiles/.assets/desktops"
+          "${config.${namespace}.bundles.common.dotfilesPath}/.assets/desktops"
           |> config.lib.file.mkOutOfStoreSymlink;
       };
     };

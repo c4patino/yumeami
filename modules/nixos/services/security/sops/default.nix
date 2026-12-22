@@ -1,11 +1,16 @@
-{inputs, ...}: {
+{
+  config,
+  inputs,
+  namespace,
+  ...
+}: {
   imports = [
     inputs.sops-nix.nixosModules.sops
   ];
 
   config = {
     sops = {
-      defaultSopsFile = "${inputs.self}/secrets/sops/secrets.yaml";
+      defaultSopsFile = "${config.${namespace}.bundles.common.sopsPath}/secrets.yaml";
       defaultSopsFormat = "yaml";
     };
   };

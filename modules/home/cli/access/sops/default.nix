@@ -2,6 +2,7 @@
   config,
   host,
   inputs,
+  namespace,
   pkgs,
   ...
 }: {
@@ -13,13 +14,11 @@
     home.packages = with pkgs; [sops];
 
     sops = let
-      inherit (config.snowfallorg) user;
+      inherit (config.${namespace}.bundles.common) cryptPath;
     in {
-      age.keyFile = let
-        crypt = "${user.home.directory}/dotfiles/secrets/crypt";
-      in "${crypt}/age/${host}/keys.txt";
+      age.keyFile = "${cryptPath}/age/${host}/keys.txt";
 
-      defaultSopsFile = "${inputs.self}/secrets/sops/secrets.yaml";
+      defaultSopsFile = "${config.${namespace}.bundles.common.sopsPath}/secrets.yaml";
       defaultSopsFormat = "yaml";
     };
   };

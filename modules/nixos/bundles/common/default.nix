@@ -1,12 +1,13 @@
 {
   config,
+  inputs,
   lib,
   namespace,
   pkgs,
   ...
 }: let
-  inherit (lib) mkEnableOption mkIf;
-  inherit (lib.${namespace}) enabled getAttrByNamespace mkOptionsWithNamespace;
+  inherit (lib) mkEnableOption mkIf types;
+  inherit (lib.${namespace}) enabled getAttrByNamespace mkOpt mkOptionsWithNamespace;
   base = "${namespace}.bundles.common";
   cfg = getAttrByNamespace config base;
 in {
@@ -14,9 +15,15 @@ in {
     ./users.nix
   ];
 
-  options = mkOptionsWithNamespace base {
-    enable = mkEnableOption "common bundle";
-  };
+  options = with types;
+    mkOptionsWithNamespace base {
+      enable = mkEnableOption "common bundle";
+
+      path = mkOpt str "${config.users.users.c4patino.home}/dotfiles" "Location of the checkout of this repository.";
+      dotfilesPath = mkOpt str "${cfg.path}/inputs/dotfiles" "Location of the dotfiles submodule checkout, for files read at activation.";
+      cryptPath = mkOpt str "${cfg.path}/secrets/crypt" "Location of the git-crypt secrets inside the checkout, for files read at activation.";
+      sopsPath = mkOpt str "${inputs.self}/secrets/sops" "Location of the sops files in the flake source, so they match the deployed revision.";
+    };
 
   config = mkIf cfg.enable {
     ${namespace}.services.security = {

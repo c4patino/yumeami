@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   namespace,
@@ -36,10 +37,10 @@ in {
     ];
 
     file."dotfiles".source = inputs.self;
-    sessionVariables.NH_FLAKE = "/home/nixos/dotfiles";
+    sessionVariables.NH_FLAKE = config.${namespace}.bundles.common.path;
 
     stateVersion = "26.11";
   };
 
-  programs.git.settings.safe.directory = ["~/dotfiles"];
+  programs.git.settings.safe.directory = [config.${namespace}.bundles.common.path];
 }

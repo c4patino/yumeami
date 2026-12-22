@@ -1,7 +1,6 @@
 {
   config,
   host,
-  inputs,
   lib,
   namespace,
   pkgs,
@@ -59,7 +58,7 @@ in {
     };
 
     sops.secrets."azure-devops/auth" = {
-      sopsFile = "${inputs.self}/secrets/sops/${host}.yaml";
+      sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${host}.yaml";
     };
   };
 }

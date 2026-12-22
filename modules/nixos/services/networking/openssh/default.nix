@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   namespace,
   ...
@@ -50,7 +49,7 @@ in {
       |> map (name: {
         inherit name;
         value = {
-          sopsFile = "${inputs.self}/secrets/sops/${hostName}.yaml";
+          sopsFile = "${config.${namespace}.bundles.common.sopsPath}/${hostName}.yaml";
         };
       })
       |> listToAttrs;

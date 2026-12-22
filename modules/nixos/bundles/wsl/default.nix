@@ -29,8 +29,8 @@ in {
 
     sops.age.keyFile = let
       inherit (config.networking) hostName;
-      crypt = "${config.users.users.c4patino.home}/dotfiles/secrets/crypt";
-    in "${crypt}/age/${hostName}/keys.txt";
+      inherit (config.${namespace}.bundles.common) cryptPath;
+    in "${cryptPath}/age/${hostName}/keys.txt";
 
     wsl = {
       enable = true;

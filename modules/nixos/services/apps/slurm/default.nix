@@ -87,7 +87,7 @@ in {
       inherit (config.users.users) munge;
     in {
       "munge-key" = {
-        sopsFile = "${inputs.self}/secrets/sops/munge.key";
+        sopsFile = "${config.${namespace}.bundles.common.sopsPath}/munge.key";
         format = "binary";
         owner = munge.name;
         group = munge.group;
