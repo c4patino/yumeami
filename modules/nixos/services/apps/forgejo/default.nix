@@ -71,9 +71,11 @@ in {
         };
 
         repository = {
-          ENABLE_PUSH_CREATE_USER = true;
-          ENABLE_PUSH_CREATE_ORG = true;
+          DISABLE_DOWNLOAD_SOURCE_ARCHIVES = true;
+
           DEFAULT_PUSH_CREATE_PRIVATE = true;
+          ENABLE_PUSH_CREATE_ORG = true;
+          ENABLE_PUSH_CREATE_USER = true;
         };
 
         ui = {
@@ -98,6 +100,11 @@ in {
 
     systemd.services.forgejo = mkMerge [
       waitForNetwork
+      {
+        serviceConfig = {
+          MemoryMax = "48G";
+        };
+      }
       (mkIf (resolveDatabaseHost pgCfg.databases "forgejo" == hostName) {
         after = ["postgresql.service" "pgbouncer.service"];
         requires = ["postgresql.service" "pgbouncer.service"];
