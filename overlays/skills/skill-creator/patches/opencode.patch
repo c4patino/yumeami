@@ -1,0 +1,996 @@
+diff --git a/SKILL.md b/SKILL.md
+index 65b3a40..73cf442 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -11,7 +11,7 @@ At a high level, the process of creating a skill goes like this:
+ 
+ - Decide what you want the skill to do and roughly how it should do it
+ - Write a draft of the skill
+-- Create a few test prompts and run claude-with-access-to-the-skill on them
++- Create a few test prompts and run an agent with access to the skill on them
+ - Help the user evaluate the results both qualitatively and quantitatively
+   - While the runs happen in the background, draft some quantitative evals if there aren't any (if there are some, you can either use as is or modify if you feel something needs to change about them). Then explain them to the user (or if they already existed, explain the ones that already exist)
+   - Use the `eval-viewer/generate_review.py` script to show the user the results for them to look at, and also let them look at the quantitative metrics
+@@ -31,7 +31,7 @@ Cool? Cool.
+ 
+ ## Communicating with the user
+ 
+-The skill creator is liable to be used by people across a wide range of familiarity with coding jargon. If you haven't heard (and how could you, it's only very recently that it started), there's a trend now where the power of Claude is inspiring plumbers to open up their terminals, parents and grandparents to google "how to install npm". On the other hand, the bulk of users are probably fairly computer-literate.
++The skill creator is liable to be used by people across a wide range of familiarity with coding jargon. If you haven't heard (and how could you, it's only very recently that it started), there's a trend now where the power of coding agents is inspiring plumbers to open up their terminals, parents and grandparents to google "how to install npm". On the other hand, the bulk of users are probably fairly computer-literate.
+ 
+ So please pay attention to context cues to understand how to phrase your communication! In the default case, just to give you some idea:
+ 
+@@ -48,7 +48,7 @@ It's OK to briefly explain terms if you're in doubt, and feel free to clarify te
+ 
+ Start by understanding the user's intent. The current conversation might already contain a workflow the user wants to capture (e.g., they say "turn this into a skill"). If so, extract answers from the conversation history first — the tools used, the sequence of steps, corrections the user made, input/output formats observed. The user may need to fill the gaps, and should confirm before proceeding to the next step.
+ 
+-1. What should this skill enable Claude to do?
++1. What should this skill enable the agent to do?
+ 2. When should this skill trigger? (what user phrases/contexts)
+ 3. What's the expected output format?
+ 4. Should we set up test cases to verify the skill works? Skills with objectively verifiable outputs (file transforms, data extraction, code generation, fixed workflow steps) benefit from test cases. Skills with subjective outputs (writing style, art) often don't need them. Suggest the appropriate default based on the skill type, but let the user decide.
+@@ -64,7 +64,7 @@ Check available MCPs - if useful for research (searching docs, finding similar s
+ Based on the user interview, fill in these components:
+ 
+ - **name**: Skill identifier
+-- **description**: When to trigger, what it does. This is the primary triggering mechanism - include both what the skill does AND specific contexts for when to use it. All "when to use" info goes here, not in the body. Note: currently Claude has a tendency to "undertrigger" skills -- to not use them when they'd be useful. To combat this, please make the skill descriptions a little bit "pushy". So for instance, instead of "How to build a simple fast dashboard to display internal Anthropic data.", you might write "How to build a simple fast dashboard to display internal Anthropic data. Make sure to use this skill whenever the user mentions dashboards, data visualization, internal metrics, or wants to display any kind of company data, even if they don't explicitly ask for a 'dashboard.'"
++- **description**: When to trigger, what it does. This is the primary triggering mechanism - include both what the skill does AND specific contexts for when to use it. All "when to use" info goes here, not in the body. Note: agents currently tend to "undertrigger" skills -- to not use them when they'd be useful. To combat this, please make the skill descriptions a little bit "pushy". So for instance, instead of "How to build a simple fast dashboard to display internal Anthropic data.", you might write "How to build a simple fast dashboard to display internal Anthropic data. Make sure to use this skill whenever the user mentions dashboards, data visualization, internal metrics, or wants to display any kind of company data, even if they don't explicitly ask for a 'dashboard.'"
+ - **compatibility**: Required tools, dependencies (optional, rarely needed)
+ - **the rest of the skill :)**
+ 
+@@ -83,6 +83,8 @@ skill-name/
+     └── assets/     - Files used in output (templates, icons, fonts)
+ ```
+ 
++OpenCode finds skills in `.opencode/skills/` (searched from the current directory up to the filesystem root), `~/.config/opencode/skills/`, and the compatibility locations `.agents/skills/` and `.claude/skills/`. The directory name is the skill ID: the agent loads a skill by calling the `skill` tool with that ID, and the frontmatter `name` is only a display label, so keep the two the same. A skill without a `description` is never offered to the agent. See <https://opencode.ai/docs/skills/>.
++
+ #### Progressive Disclosure
+ 
+ Skills use a three-level loading system:
+@@ -106,7 +108,7 @@ cloud-deploy/
+     ├── gcp.md
+     └── azure.md
+ ```
+-Claude reads only the relevant reference file.
++The agent reads only the relevant reference file.
+ 
+ #### Principle of Lack of Surprise
+ 
+@@ -168,7 +170,7 @@ Put results in `<skill-name>-workspace/` as a sibling to the skill directory. Wi
+ 
+ ### Step 1: Spawn all runs (with-skill AND baseline) in the same turn
+ 
+-For each test case, spawn two subagents in the same turn — one with the skill, one without. This is important: don't spawn the with-skill runs first and then come back for baselines later. Launch everything at once so it all finishes around the same time.
++For each test case, spawn two subagents in the same turn with the `subagent` tool (the `general` agent works well) — one with the skill, one without. This is important: don't spawn the with-skill runs first and then come back for baselines later. Launch everything at once so it all finishes around the same time. OpenCode runs subagents in the background and reports each one back to you when it goes idle, so keep working while they run.
+ 
+ **With-skill run:**
+ 
+@@ -185,6 +187,8 @@ Execute this task:
+ - **Creating a new skill**: no skill at all. Same prompt, no skill path, save to `without_skill/outputs/`.
+ - **Improving an existing skill**: the old version. Before editing, snapshot the skill (`cp -r <skill-path> <workspace>/skill-snapshot/`), then point the baseline subagent at the snapshot. Save to `old_skill/outputs/`.
+ 
++Subagents can load any skill OpenCode discovers. If the skill under test is installed in one of the skill locations, tell each baseline subagent not to load it with the `skill` tool, or the baseline will quietly use it.
++
+ Write an `eval_metadata.json` for each test case (assertions can be empty for now). Give each eval a descriptive name based on what it's testing — not just "eval-0". Use this name for the directory too. If this iteration uses new or modified eval prompts, create these files for each new eval directory — don't assume they carry over from previous iterations.
+ 
+ ```json
+@@ -206,7 +210,7 @@ Update the `eval_metadata.json` files and `evals/evals.json` with the assertions
+ 
+ ### Step 3: As runs complete, capture timing data
+ 
+-When each subagent task completes, you receive a notification containing `total_tokens` and `duration_ms`. Save this data immediately to `timing.json` in the run directory:
++When each subagent reports back, save its timing to `timing.json` in the run directory. Note the time you launched each run, and use the report's arrival as the end time. If the report includes token usage, record it too; otherwise leave `total_tokens` out, and tell the user the benchmark's token figures are 0 because they weren't reported.
+ 
+ ```json
+ {
+@@ -216,7 +220,7 @@ When each subagent task completes, you receive a notification containing `total_
+ }
+ ```
+ 
+-This is the only opportunity to capture this data — it comes through the task notification and isn't persisted elsewhere. Process each notification as it arrives rather than trying to batch them.
++Record each run as its report arrives rather than trying to reconstruct the timings later.
+ 
+ ### Step 4: Grade, aggregate, and launch the viewer
+ 
+@@ -224,9 +228,9 @@ Once all runs are done:
+ 
+ 1. **Grade each run** — spawn a grader subagent (or grade inline) that reads `agents/grader.md` and evaluates each assertion against the outputs. Save results to `grading.json` in each run directory. The grading.json expectations array must use the fields `text`, `passed`, and `evidence` (not `name`/`met`/`details` or other variants) — the viewer depends on these exact field names. For assertions that can be checked programmatically, write and run a script rather than eyeballing it — scripts are faster, more reliable, and can be reused across iterations.
+ 
+-2. **Aggregate into benchmark** — run the aggregation script from the skill-creator directory:
++2. **Aggregate into benchmark** — run the aggregation script with the skill-creator directory on `PYTHONPATH`:
+    ```bash
+-   python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name>
++   PYTHONPATH=<skill-creator-path> python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name>
+    ```
+    This produces `benchmark.json` and `benchmark.md` with pass_rate, time, and tokens for each configuration, with mean ± stddev and the delta. If generating benchmark.json manually, see `references/schemas.md` for the exact schema the viewer expects.
+ Put each with_skill version before its baseline counterpart.
+@@ -244,9 +248,9 @@ Put each with_skill version before its baseline counterpart.
+    ```
+    For iteration 2+, also pass `--previous-workspace <workspace>/iteration-<N-1>`.
+ 
+-   **Cowork / headless environments:** If `webbrowser.open()` is not available or the environment has no display, use `--static <output_path>` to write a standalone HTML file instead of starting a server. Feedback will be downloaded as a `feedback.json` file when the user clicks "Submit All Reviews". After download, copy `feedback.json` into the workspace directory for the next iteration to pick up.
++   **Headless environments:** If `webbrowser.open()` is not available or the environment has no display, use `--static <output_path>` to write a standalone HTML file instead of starting a server. Feedback will be downloaded as a `feedback.json` file when the user clicks "Submit All Reviews". After download, copy `feedback.json` into the workspace directory for the next iteration to pick up.
+ 
+-Note: please use generate_review.py to create the viewer; there's no need to write custom HTML.
++Note: please use generate_review.py to create the viewer; there's no need to write custom HTML. Generate the viewer as soon as the runs finish, before you evaluate the outputs or revise the skill yourself: you want the examples in front of the human as early as possible.
+ 
+ 5. **Tell the user** something like: "I've opened the results in your browser. There are two tabs — 'Outputs' lets you click through each test case and leave feedback, 'Benchmark' shows the quantitative comparison. When you're done, come back here and let me know."
+ 
+@@ -332,7 +336,7 @@ This is optional, requires subagents, and most users won't need it. The human re
+ 
+ ## Description Optimization
+ 
+-The description field in SKILL.md frontmatter is the primary mechanism that determines whether Claude invokes a skill. After creating or improving a skill, offer to optimize the description for better triggering accuracy.
++The description field in SKILL.md frontmatter is the primary mechanism that determines whether the agent loads a skill. After creating or improving a skill, offer to optimize the description for better triggering accuracy.
+ 
+ ### Step 1: Generate trigger eval queries
+ 
+@@ -345,7 +349,7 @@ Create 20 eval queries — a mix of should-trigger and should-not-trigger. Save
+ ]
+ ```
+ 
+-The queries must be realistic and something a Claude Code or Claude.ai user would actually type. Not abstract requests, but requests that are concrete and specific and have a good amount of detail. For instance, file paths, personal context about the user's job or situation, column names and values, company names, URLs. A little bit of backstory. Some might be in lowercase or contain abbreviations or typos or casual speech. Use a mix of different lengths, and focus on edge cases rather than making them clear-cut (the user will get a chance to sign off on them).
++The queries must be realistic and something an OpenCode user would actually type. Not abstract requests, but requests that are concrete and specific and have a good amount of detail. For instance, file paths, personal context about the user's job or situation, column names and values, company names, URLs. A little bit of backstory. Some might be in lowercase or contain abbreviations or typos or casual speech. Use a mix of different lengths, and focus on edge cases rather than making them clear-cut (the user will get a chance to sign off on them).
+ 
+ Bad: `"Format this data"`, `"Extract text from PDF"`, `"Create a chart"`
+ 
+@@ -366,7 +370,7 @@ Present the eval set to the user for review using the HTML template:
+    - `__EVAL_DATA_PLACEHOLDER__` → the JSON array of eval items (no quotes around it — it's a JS variable assignment)
+    - `__SKILL_NAME_PLACEHOLDER__` → the skill's name
+    - `__SKILL_DESCRIPTION_PLACEHOLDER__` → the skill's current description
+-3. Write to a temp file (e.g., `/tmp/eval_review_<skill-name>.html`) and open it: `open /tmp/eval_review_<skill-name>.html`
++3. Write to a temp file (e.g., `/tmp/eval_review_<skill-name>.html`) and open it: `xdg-open /tmp/eval_review_<skill-name>.html` (`open` on macOS)
+ 4. The user can edit queries, toggle should-trigger, add/remove entries, then click "Export Eval Set"
+ 5. The file downloads to `~/Downloads/eval_set.json` — check the Downloads folder for the most recent version in case there are multiple (e.g., `eval_set (1).json`)
+ 
+@@ -376,28 +380,32 @@ This step matters — bad eval queries lead to bad descriptions.
+ 
+ Tell the user: "This will take some time — I'll run the optimization loop in the background and check on it periodically."
+ 
+-Save the eval set to the workspace, then run in the background:
++Save the eval set to the workspace, then run the loop in the background from the project directory, with the skill-creator directory on `PYTHONPATH`:
+ 
+ ```bash
+-python -m scripts.run_loop \
++PYTHONPATH=<skill-creator-path> python -m scripts.run_loop \
+   --eval-set <path-to-trigger-eval.json> \
+   --skill-path <path-to-skill> \
+-  --model <model-id-powering-this-session> \
++  --model <provider/model-powering-this-session> \
+   --max-iterations 5 \
+   --verbose
+ ```
+ 
+-Use the model ID from your system prompt (the one powering the current session) so the triggering test matches what the user actually experiences.
++Pass the model powering the current session in OpenCode's `provider/model` form (`opencode models` lists them), so the triggering test matches what the user actually experiences.
++
++Each query runs through `opencode run` with a temporary skill in `.opencode/skills/` and a temporary agent in `.opencode/agents/`, both removed when the query finishes. The agent may only use `skill`, `read`, `glob`, and `grep`; every other tool call is auto-rejected, so the runs have no side effects. The temporary files go in the nearest directory with a `.opencode/` folder, or the current directory, so run the loop from a project directory you can write to, never from the skill-creator directory itself (it may be read-only). The loop needs Python 3 and the `opencode` CLI.
++
++Installed skills stay visible during these runs, so the temporary skill competes with them, as it would in real use. If the skill you are optimizing is itself installed, the agent may load the installed copy instead and the query counts as a miss; tell the user, and have them disable the installed copy for the run (for example with a `skill` deny permission for its ID) so the scores reflect the description under test.
+ 
+ While it runs, periodically tail the output to give the user updates on which iteration it's on and what the scores look like.
+ 
+-This handles the full optimization loop automatically. It splits the eval set into 60% train and 40% held-out test, evaluates the current description (running each query 3 times to get a reliable trigger rate), then calls Claude to propose improvements based on what failed. It re-evaluates each new description on both train and test, iterating up to 5 times. When it's done, it opens an HTML report in the browser showing the results per iteration and returns JSON with `best_description` — selected by test score rather than train score to avoid overfitting.
++This handles the full optimization loop automatically. It splits the eval set into 60% train and 40% held-out test, evaluates the current description (running each query 3 times to get a reliable trigger rate), then asks the model, through `opencode run`, to propose improvements based on what failed. It re-evaluates each new description on both train and test, iterating up to 5 times. When it's done, it opens an HTML report in the browser showing the results per iteration and returns JSON with `best_description` — selected by test score rather than train score to avoid overfitting.
+ 
+ ### How skill triggering works
+ 
+-Understanding the triggering mechanism helps design better eval queries. Skills appear in Claude's `available_skills` list with their name + description, and Claude decides whether to consult a skill based on that description. The important thing to know is that Claude only consults skills for tasks it can't easily handle on its own — simple, one-step queries like "read this PDF" may not trigger a skill even if the description matches perfectly, because Claude can handle them directly with basic tools. Complex, multi-step, or specialized queries reliably trigger skills when the description matches.
++Understanding the triggering mechanism helps design better eval queries. At each step, OpenCode lists the skills the agent may use, with each skill's ID, name, and description but not its body, and the agent decides whether to load one by calling the `skill` tool with its ID. The important thing to know is that agents only load skills for tasks they can't easily handle on their own — simple, one-step queries like "read this PDF" may not trigger a skill even if the description matches perfectly, because the agent can handle them directly with basic tools. Complex, multi-step, or specialized queries reliably trigger skills when the description matches.
+ 
+-This means your eval queries should be substantive enough that Claude would actually benefit from consulting a skill. Simple queries like "read file X" are poor test cases — they won't trigger skills regardless of description quality.
++This means your eval queries should be substantive enough that the agent would actually benefit from loading a skill. Simple queries like "read file X" are poor test cases — they won't trigger skills regardless of description quality.
+ 
+ ### Step 4: Apply the result
+ 
+@@ -405,54 +413,13 @@ Take `best_description` from the JSON output and update the skill's SKILL.md fro
+ 
+ ---
+ 
+-### Package and Present (only if `present_files` tool is available)
+-
+-Check whether you have access to the `present_files` tool. If you don't, skip this step. If you do, package the skill and present the .skill file to the user:
+-
+-```bash
+-python -m scripts.package_skill <path/to/skill-folder>
+-```
+-
+-After packaging, direct the user to the resulting `.skill` file path so they can install it.
+-
+----
+-
+-## Claude.ai-specific instructions
+-
+-In Claude.ai, the core workflow is the same (draft → test → review → improve → repeat), but because Claude.ai doesn't have subagents, some mechanics change. Here's what to adapt:
+-
+-**Running test cases**: No subagents means no parallel execution. For each test case, read the skill's SKILL.md, then follow its instructions to accomplish the test prompt yourself. Do them one at a time. This is less rigorous than independent subagents (you wrote the skill and you're also running it, so you have full context), but it's a useful sanity check — and the human review step compensates. Skip the baseline runs — just use the skill to complete the task as requested.
+-
+-**Reviewing results**: If you can't open a browser (e.g., Claude.ai's VM has no display, or you're on a remote server), skip the browser reviewer entirely. Instead, present results directly in the conversation. For each test case, show the prompt and the output. If the output is a file the user needs to see (like a .docx or .xlsx), save it to the filesystem and tell them where it is so they can download and inspect it. Ask for feedback inline: "How does this look? Anything you'd change?"
+-
+-**Benchmarking**: Skip the quantitative benchmarking — it relies on baseline comparisons which aren't meaningful without subagents. Focus on qualitative feedback from the user.
+-
+-**The iteration loop**: Same as before — improve the skill, rerun the test cases, ask for feedback — just without the browser reviewer in the middle. You can still organize results into iteration directories on the filesystem if you have one.
+-
+-**Description optimization**: This section requires the `claude` CLI tool (specifically `claude -p`) which is only available in Claude Code. Skip it if you're on Claude.ai.
+-
+-**Blind comparison**: Requires subagents. Skip it.
+-
+-**Packaging**: The `package_skill.py` script works anywhere with Python and a filesystem. On Claude.ai, you can run it and the user can download the resulting `.skill` file.
+-
+-**Updating an existing skill**: The user might be asking you to update an existing skill, not create a new one. In this case:
+-- **Preserve the original name.** Note the skill's directory name and `name` frontmatter field -- use them unchanged. E.g., if the installed skill is `research-helper`, output `research-helper.skill` (not `research-helper-v2`).
+-- **Copy to a writeable location before editing.** The installed skill path may be read-only. Copy to `/tmp/skill-name/`, edit there, and package from the copy.
+-- **If packaging manually, stage in `/tmp/` first**, then copy to the output directory -- direct writes may fail due to permissions.
+-
+----
+-
+-## Cowork-Specific Instructions
++## Updating an existing skill
+ 
+-If you're in Cowork, the main things to know are:
++The user might be asking you to update an existing skill, not create a new one. In this case:
+ 
+-- You have subagents, so the main workflow (spawn test cases in parallel, run baselines, grade, etc.) all works. (However, if you run into severe problems with timeouts, it's OK to run the test prompts in series rather than parallel.)
+-- You don't have a browser or display, so when generating the eval viewer, use `--static <output_path>` to write a standalone HTML file instead of starting a server. Then proffer a link that the user can click to open the HTML in their browser.
+-- For whatever reason, the Cowork setup seems to disincline Claude from generating the eval viewer after running the tests, so just to reiterate: whether you're in Cowork or in Claude Code, after running tests, you should always generate the eval viewer for the human to look at examples before revising the skill yourself and trying to make corrections, using `generate_review.py` (not writing your own boutique html code). Sorry in advance but I'm gonna go all caps here: GENERATE THE EVAL VIEWER *BEFORE* evaluating inputs yourself. You want to get them in front of the human ASAP!
+-- Feedback works differently: since there's no running server, the viewer's "Submit All Reviews" button will download `feedback.json` as a file. You can then read it from there (you may have to request access first).
+-- Packaging works — `package_skill.py` just needs Python and a filesystem.
+-- Description optimization (`run_loop.py` / `run_eval.py`) should work in Cowork just fine since it uses `claude -p` via subprocess, not a browser, but please save it until you've fully finished making the skill and the user agrees it's in good shape.
+-- **Updating an existing skill**: The user might be asking you to update an existing skill, not create a new one. Follow the update guidance in the claude.ai section above.
++- **Preserve the original name.** Keep the skill's directory name and `name` frontmatter field unchanged. The directory name is the skill ID that permissions and other configuration refer to, so keep `research-helper` rather than renaming it to `research-helper-v2`.
++- **Edit the source, not the installed copy.** An installed skill may be read-only or generated, for example a symlink into the Nix store managed by home-manager. Find where the skill comes from and edit it there. If you can't, copy it to a writable location, edit the copy, and tell the user where it is.
++- **Validate before you finish.** Run `PYTHONPATH=<skill-creator-path> python -m scripts.quick_validate <path/to/skill>` to check the frontmatter and that the name matches the directory. It needs PyYAML.
+ 
+ ---
+ 
+@@ -473,13 +440,13 @@ Repeating one more time the core loop here for emphasis:
+ 
+ - Figure out what the skill is about
+ - Draft or edit the skill
+-- Run claude-with-access-to-the-skill on test prompts
++- Run an agent with access to the skill on test prompts
+ - With the user, evaluate the outputs:
+   - Create benchmark.json and run `eval-viewer/generate_review.py` to help the user review them
+   - Run quantitative evals
+ - Repeat until you and the user are satisfied
+-- Package the final skill and return it to the user.
++- Tell the user where the final skill lives and how it gets installed.
+ 
+-Please add steps to your TodoList, if you have such a thing, to make sure you don't forget. If you're in Cowork, please specifically put "Create evals JSON and run `eval-viewer/generate_review.py` so human can review test cases" in your TodoList to make sure it happens.
++If you have a todo tool, add these steps to it so you don't forget, and specifically include "Create evals JSON and run `eval-viewer/generate_review.py` so the human can review test cases".
+ 
+ Good luck!
+diff --git a/eval-viewer/viewer.html b/eval-viewer/viewer.html
+index 6d8e963..c8480b9 100644
+--- a/eval-viewer/viewer.html
++++ b/eval-viewer/viewer.html
+@@ -545,7 +545,7 @@
+     <div class="header">
+       <div>
+         <h1>Eval Review: <span id="skill-name"></span></h1>
+-        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
++        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste it into OpenCode.</div>
+       </div>
+       <div class="progress" id="progress"></div>
+     </div>
+@@ -634,7 +634,7 @@
+   <div class="done-overlay" id="done-overlay">
+     <div class="done-card">
+       <h2>Review Complete</h2>
+-      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
++      <p>Your feedback has been saved. Go back to your OpenCode session and tell the agent you're done reviewing.</p>
+       <div class="btn-row">
+         <button onclick="closeDoneDialog()">OK</button>
+       </div>
+diff --git a/references/schemas.md b/references/schemas.md
+index b6eeaa2..ea13a2e 100644
+--- a/references/schemas.md
++++ b/references/schemas.md
+@@ -225,7 +225,7 @@ Output from Benchmark mode. Located at `benchmarks/<timestamp>/benchmark.json`.
+   "metadata": {
+     "skill_name": "pdf",
+     "skill_path": "/path/to/pdf",
+-    "executor_model": "claude-sonnet-4-20250514",
++    "executor_model": "anthropic/claude-sonnet-5-5",
+     "analyzer_model": "most-capable-model",
+     "timestamp": "2026-01-15T10:30:00Z",
+     "evals_run": [1, 2, 3],
+diff --git a/scripts/generate_report.py b/scripts/generate_report.py
+index 959e30a..a1273db 100644
+--- a/scripts/generate_report.py
++++ b/scripts/generate_report.py
+@@ -148,7 +148,7 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "")
+ <body>
+     <h1>""" + title_prefix + """Skill Description Optimization</h1>
+     <div class="explainer">
+-        <strong>Optimizing your skill's description.</strong> This page updates automatically as Claude tests different versions of your skill's description. Each row is an iteration — a new description attempt. The columns show test queries: green checkmarks mean the skill triggered correctly (or correctly didn't trigger), red crosses mean it got it wrong. The "Train" score shows performance on queries used to improve the description; the "Test" score shows performance on held-out queries the optimizer hasn't seen. When it's done, Claude will apply the best-performing description to your skill.
++        <strong>Optimizing your skill's description.</strong> This page updates automatically as the agent tests different versions of your skill's description. Each row is an iteration — a new description attempt. The columns show test queries: green checkmarks mean the skill triggered correctly (or correctly didn't trigger), red crosses mean it got it wrong. The "Train" score shows performance on queries used to improve the description; the "Test" score shows performance on held-out queries the optimizer hasn't seen. When it's done, the agent will apply the best-performing description to your skill.
+     </div>
+ """]
+ 
+diff --git a/scripts/improve_description.py b/scripts/improve_description.py
+index 06bcec7..0381e5e 100644
+--- a/scripts/improve_description.py
++++ b/scripts/improve_description.py
+@@ -2,49 +2,22 @@
+ """Improve a skill description based on eval results.
+ 
+ Takes eval results (from run_eval.py) and generates an improved description
+-by calling `claude -p` as a subprocess (same auth pattern as run_eval.py —
+-uses the session's Claude Code auth, no separate ANTHROPIC_API_KEY needed).
++by calling `opencode run` as a subprocess, using the same providers and
++credentials as the current OpenCode setup.
+ """
+ 
+ import argparse
+ import json
+-import os
+ import re
+-import subprocess
+ import sys
+ from pathlib import Path
+ 
+-from scripts.utils import parse_skill_md
++from scripts.utils import find_project_root, opencode_text, parse_skill_md
+ 
+ 
+-def _call_claude(prompt: str, model: str | None, timeout: int = 300) -> str:
+-    """Run `claude -p` with the prompt on stdin and return the text response.
+-
+-    Prompt goes over stdin (not argv) because it embeds the full SKILL.md
+-    body and can easily exceed comfortable argv length.
+-    """
+-    cmd = ["claude", "-p", "--output-format", "text"]
+-    if model:
+-        cmd.extend(["--model", model])
+-
+-    # Remove CLAUDECODE env var to allow nesting claude -p inside a
+-    # Claude Code session. The guard is for interactive terminal conflicts;
+-    # programmatic subprocess usage is safe. Same pattern as run_eval.py.
+-    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+-
+-    result = subprocess.run(
+-        cmd,
+-        input=prompt,
+-        capture_output=True,
+-        text=True,
+-        env=env,
+-        timeout=timeout,
+-    )
+-    if result.returncode != 0:
+-        raise RuntimeError(
+-            f"claude -p exited {result.returncode}\nstderr: {result.stderr}"
+-        )
+-    return result.stdout
++def _call_model(prompt: str, model: str | None, timeout: int = 300) -> str:
++    """Send the prompt through `opencode run` and return the text response."""
++    return opencode_text(prompt, find_project_root(), model, timeout=timeout)
+ 
+ 
+ def improve_description(
+@@ -58,7 +31,7 @@ def improve_description(
+     log_dir: Path | None = None,
+     iteration: int | None = None,
+ ) -> str:
+-    """Call Claude to improve the description based on eval results."""
++    """Ask the model to improve the description based on eval results."""
+     failed_triggers = [
+         r for r in eval_results["results"]
+         if r["should_trigger"] and not r["pass"]
+@@ -76,9 +49,9 @@ def improve_description(
+     else:
+         scores_summary = f"Train: {train_score}"
+ 
+-    prompt = f"""You are optimizing a skill description for a Claude Code skill called "{skill_name}". A "skill" is sort of like a prompt, but with progressive disclosure -- there's a title and description that Claude sees when deciding whether to use the skill, and then if it does use the skill, it reads the .md file which has lots more details and potentially links to other resources in the skill folder like helper files and scripts and additional documentation or examples.
++    prompt = f"""You are optimizing a skill description for an OpenCode skill called "{skill_name}". A "skill" is sort of like a prompt, but with progressive disclosure -- there's an ID, a name, and a description that the agent sees when deciding whether to use the skill, and then if it does use the skill, it loads the SKILL.md file which has lots more details and potentially links to other resources in the skill folder like helper files and scripts and additional documentation or examples.
+ 
+-The description appears in Claude's "available_skills" list. When a user sends a query, Claude decides whether to invoke the skill based solely on the title and on this description. Your goal is to write a description that triggers for relevant queries, and doesn't trigger for irrelevant ones.
++The description appears in the list of available skills that OpenCode shows the agent at each step. When a user sends a query, the agent decides whether to load the skill (with the `skill` tool) based solely on its ID, name, and this description. Your goal is to write a description that triggers for relevant queries, and doesn't trigger for irrelevant ones.
+ 
+ Here's the current description:
+ <current_description>
+@@ -129,19 +102,19 @@ Based on the failures, write a new and improved description that is more likely
+ 1. Avoid overfitting
+ 2. The list might get loooong and it's injected into ALL queries and there might be a lot of skills, so we don't want to blow too much space on any given description.
+ 
+-Concretely, your description should not be more than about 100-200 words, even if that comes at the cost of accuracy. There is a hard limit of 1024 characters — descriptions over that will be truncated, so stay comfortably under it.
++Concretely, your description should not be more than about 100-200 words, even if that comes at the cost of accuracy. There is a hard limit of 1024 characters from the Agent Skills format, which other clients enforce even though OpenCode does not, so stay comfortably under it.
+ 
+ Here are some tips that we've found to work well in writing these descriptions:
+ - The skill should be phrased in the imperative -- "Use this skill for" rather than "this skill does"
+ - The skill description should focus on the user's intent, what they are trying to achieve, vs. the implementation details of how the skill works.
+-- The description competes with other skills for Claude's attention — make it distinctive and immediately recognizable.
++- The description competes with other skills for the agent's attention — make it distinctive and immediately recognizable.
+ - If you're getting lots of failures after repeated attempts, change things up. Try different sentence structures or wordings.
+ 
+ I'd encourage you to be creative and mix up the style in different iterations since you'll have multiple opportunities to try different approaches and we'll just grab the highest-scoring one at the end. 
+ 
+ Please respond with only the new description text in <new_description> tags, nothing else."""
+ 
+-    text = _call_claude(prompt, model)
++    text = _call_model(prompt, model)
+ 
+     match = re.search(r"<new_description>(.*?)</new_description>", text, re.DOTALL)
+     description = match.group(1).strip().strip('"') if match else text.strip().strip('"')
+@@ -157,9 +130,9 @@ Please respond with only the new description text in <new_description> tags, not
+ 
+     # Safety net: the prompt already states the 1024-char hard limit, but if
+     # the model blew past it anyway, make one fresh single-turn call that
+-    # quotes the too-long version and asks for a shorter rewrite. (The old
+-    # SDK path did this as a true multi-turn; `claude -p` is one-shot, so we
+-    # inline the prior output into the new prompt instead.)
++    # quotes the too-long version and asks for a shorter rewrite. Each
++    # `opencode run` call is a fresh session, so the prior output is inlined
++    # into the new prompt.
+     if len(description) > 1024:
+         shorten_prompt = (
+             f"{prompt}\n\n"
+@@ -171,7 +144,7 @@ Please respond with only the new description text in <new_description> tags, not
+             f"important trigger words and intent coverage. Respond with only "
+             f"the new description in <new_description> tags."
+         )
+-        shorten_text = _call_claude(shorten_prompt, model)
++        shorten_text = _call_model(shorten_prompt, model)
+         match = re.search(r"<new_description>(.*?)</new_description>", shorten_text, re.DOTALL)
+         shortened = match.group(1).strip().strip('"') if match else shorten_text.strip().strip('"')
+ 
+diff --git a/scripts/package_skill.py b/scripts/package_skill.py
+deleted file mode 100644
+index f48eac4..0000000
+--- a/scripts/package_skill.py
++++ /dev/null
+@@ -1,136 +0,0 @@
+-#!/usr/bin/env python3
+-"""
+-Skill Packager - Creates a distributable .skill file of a skill folder
+-
+-Usage:
+-    python utils/package_skill.py <path/to/skill-folder> [output-directory]
+-
+-Example:
+-    python utils/package_skill.py skills/public/my-skill
+-    python utils/package_skill.py skills/public/my-skill ./dist
+-"""
+-
+-import fnmatch
+-import sys
+-import zipfile
+-from pathlib import Path
+-from scripts.quick_validate import validate_skill
+-
+-# Patterns to exclude when packaging skills.
+-EXCLUDE_DIRS = {"__pycache__", "node_modules"}
+-EXCLUDE_GLOBS = {"*.pyc"}
+-EXCLUDE_FILES = {".DS_Store"}
+-# Directories excluded only at the skill root (not when nested deeper).
+-ROOT_EXCLUDE_DIRS = {"evals"}
+-
+-
+-def should_exclude(rel_path: Path) -> bool:
+-    """Check if a path should be excluded from packaging."""
+-    parts = rel_path.parts
+-    if any(part in EXCLUDE_DIRS for part in parts):
+-        return True
+-    # rel_path is relative to skill_path.parent, so parts[0] is the skill
+-    # folder name and parts[1] (if present) is the first subdir.
+-    if len(parts) > 1 and parts[1] in ROOT_EXCLUDE_DIRS:
+-        return True
+-    name = rel_path.name
+-    if name in EXCLUDE_FILES:
+-        return True
+-    return any(fnmatch.fnmatch(name, pat) for pat in EXCLUDE_GLOBS)
+-
+-
+-def package_skill(skill_path, output_dir=None):
+-    """
+-    Package a skill folder into a .skill file.
+-
+-    Args:
+-        skill_path: Path to the skill folder
+-        output_dir: Optional output directory for the .skill file (defaults to current directory)
+-
+-    Returns:
+-        Path to the created .skill file, or None if error
+-    """
+-    skill_path = Path(skill_path).resolve()
+-
+-    # Validate skill folder exists
+-    if not skill_path.exists():
+-        print(f"❌ Error: Skill folder not found: {skill_path}")
+-        return None
+-
+-    if not skill_path.is_dir():
+-        print(f"❌ Error: Path is not a directory: {skill_path}")
+-        return None
+-
+-    # Validate SKILL.md exists
+-    skill_md = skill_path / "SKILL.md"
+-    if not skill_md.exists():
+-        print(f"❌ Error: SKILL.md not found in {skill_path}")
+-        return None
+-
+-    # Run validation before packaging
+-    print("🔍 Validating skill...")
+-    valid, message = validate_skill(skill_path)
+-    if not valid:
+-        print(f"❌ Validation failed: {message}")
+-        print("   Please fix the validation errors before packaging.")
+-        return None
+-    print(f"✅ {message}\n")
+-
+-    # Determine output location
+-    skill_name = skill_path.name
+-    if output_dir:
+-        output_path = Path(output_dir).resolve()
+-        output_path.mkdir(parents=True, exist_ok=True)
+-    else:
+-        output_path = Path.cwd()
+-
+-    skill_filename = output_path / f"{skill_name}.skill"
+-
+-    # Create the .skill file (zip format)
+-    try:
+-        with zipfile.ZipFile(skill_filename, 'w', zipfile.ZIP_DEFLATED) as zipf:
+-            # Walk through the skill directory, excluding build artifacts
+-            for file_path in skill_path.rglob('*'):
+-                if not file_path.is_file():
+-                    continue
+-                arcname = file_path.relative_to(skill_path.parent)
+-                if should_exclude(arcname):
+-                    print(f"  Skipped: {arcname}")
+-                    continue
+-                zipf.write(file_path, arcname)
+-                print(f"  Added: {arcname}")
+-
+-        print(f"\n✅ Successfully packaged skill to: {skill_filename}")
+-        return skill_filename
+-
+-    except Exception as e:
+-        print(f"❌ Error creating .skill file: {e}")
+-        return None
+-
+-
+-def main():
+-    if len(sys.argv) < 2:
+-        print("Usage: python utils/package_skill.py <path/to/skill-folder> [output-directory]")
+-        print("\nExample:")
+-        print("  python utils/package_skill.py skills/public/my-skill")
+-        print("  python utils/package_skill.py skills/public/my-skill ./dist")
+-        sys.exit(1)
+-
+-    skill_path = sys.argv[1]
+-    output_dir = sys.argv[2] if len(sys.argv) > 2 else None
+-
+-    print(f"📦 Packaging skill: {skill_path}")
+-    if output_dir:
+-        print(f"   Output directory: {output_dir}")
+-    print()
+-
+-    result = package_skill(skill_path, output_dir)
+-
+-    if result:
+-        sys.exit(0)
+-    else:
+-        sys.exit(1)
+-
+-
+-if __name__ == "__main__":
+-    main()
+diff --git a/scripts/quick_validate.py b/scripts/quick_validate.py
+index ed8e1dd..fee8277 100644
+--- a/scripts/quick_validate.py
++++ b/scripts/quick_validate.py
+@@ -39,7 +39,10 @@ def validate_skill(skill_path):
+         return False, f"Invalid YAML in frontmatter: {e}"
+ 
+     # Define allowed properties
+-    ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility'}
++    ALLOWED_PROPERTIES = {
++        'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility',
++        'disable-model-invocation',
++    }
+ 
+     # Check for unexpected properties (excluding nested keys under metadata)
+     unexpected_keys = set(frontmatter.keys()) - ALLOWED_PROPERTIES
+@@ -69,6 +72,15 @@ def validate_skill(skill_path):
+         # Check name length (max 64 characters per spec)
+         if len(name) > 64:
+             return False, f"Name is too long ({len(name)} characters). Maximum is 64 characters."
++        # OpenCode takes the skill ID from the directory name, not from `name`.
++        # Use the path as given (not resolved), since installed skills are often
++        # symlinks into a store whose directory names differ.
++        dir_name = skill_path.absolute().name
++        if name != dir_name:
++            return False, (
++                f"Name '{name}' should match the directory name '{dir_name}', "
++                f"which OpenCode uses as the skill ID"
++            )
+ 
+     # Extract and validate description
+     description = frontmatter.get('description', '')
+diff --git a/scripts/run_eval.py b/scripts/run_eval.py
+index e58c70b..9b39ea2 100644
+--- a/scripts/run_eval.py
++++ b/scripts/run_eval.py
+@@ -1,14 +1,15 @@
+ #!/usr/bin/env python3
+ """Run trigger evaluation for a skill description.
+ 
+-Tests whether a skill's description causes Claude to trigger (read the skill)
+-for a set of queries. Outputs results as JSON.
++Tests whether a skill's description causes the agent to trigger (load the
++skill) for a set of queries. Outputs results as JSON.
+ """
+ 
+ import argparse
+ import json
+ import os
+ import select
++import shutil
+ import subprocess
+ import sys
+ import time
+@@ -16,20 +17,23 @@ import uuid
+ from concurrent.futures import ProcessPoolExecutor, as_completed
+ from pathlib import Path
+ 
+-from scripts.utils import parse_skill_md
++from scripts.utils import find_project_root, opencode_run_command, parse_skill_md, temporary_agent
+ 
++# Tools the eval agent may use. Everything else is set to "ask", which a
++# non-interactive `opencode run` auto-rejects, so the model still sees its
++# usual tools but nothing with side effects runs.
++EVAL_ALLOWED_ACTIONS = ["skill", "read", "glob", "grep"]
+ 
+-def find_project_root() -> Path:
+-    """Find the project root by walking up from cwd looking for .claude/.
+ 
+-    Mimics how Claude Code discovers its project root, so the command file
+-    we create ends up where claude -p will look for it.
+-    """
+-    current = Path.cwd()
+-    for parent in [current, *current.parents]:
+-        if (parent / ".claude").is_dir():
+-            return parent
+-    return current
++def _tool_use_triggered(part: dict, clean_name: str) -> bool:
++    """Return whether a tool_use part loads or reads the temporary skill."""
++    tool = part.get("tool", "")
++    tool_input = part.get("state", {}).get("input", {}) or {}
++    if tool == "skill":
++        return tool_input.get("id", "") == clean_name
++    if tool == "read":
++        return clean_name in tool_input.get("path", "")
++    return False
+ 
+ 
+ def run_single_query(
+@@ -42,143 +46,99 @@ def run_single_query(
+ ) -> bool:
+     """Run a single query and return whether the skill was triggered.
+ 
+-    Creates a command file in .claude/commands/ so it appears in Claude's
+-    available_skills list, then runs `claude -p` with the raw query.
+-    Uses --include-partial-messages to detect triggering early from
+-    stream events (content_block_start) rather than waiting for the
+-    full assistant message, which only arrives after tool execution.
++    Writes a temporary skill to .opencode/skills/ so it appears in the list of
++    available skills, then runs `opencode run` with the raw query and watches
++    its JSON events. The first tool call decides the result: loading the
++    temporary skill (or reading its files) counts as a trigger, and any other
++    tool call, or a reply without tools, counts as no trigger.
+     """
+     unique_id = uuid.uuid4().hex[:8]
+     clean_name = f"{skill_name}-skill-{unique_id}"
+-    project_commands_dir = Path(project_root) / ".claude" / "commands"
+-    command_file = project_commands_dir / f"{clean_name}.md"
++    skill_dir = Path(project_root) / ".opencode" / "skills" / clean_name
+ 
+     try:
+-        project_commands_dir.mkdir(parents=True, exist_ok=True)
++        skill_dir.mkdir(parents=True, exist_ok=True)
+         # Use YAML block scalar to avoid breaking on quotes in description
+         indented_desc = "\n  ".join(skill_description.split("\n"))
+-        command_content = (
++        skill_content = (
+             f"---\n"
++            f"name: {clean_name}\n"
+             f"description: |\n"
+             f"  {indented_desc}\n"
+             f"---\n\n"
+             f"# {skill_name}\n\n"
+             f"This skill handles: {skill_description}\n"
+         )
+-        command_file.write_text(command_content)
+-
+-        cmd = [
+-            "claude",
+-            "-p", query,
+-            "--output-format", "stream-json",
+-            "--verbose",
+-            "--include-partial-messages",
+-        ]
+-        if model:
+-            cmd.extend(["--model", model])
+-
+-        # Remove CLAUDECODE env var to allow nesting claude -p inside a
+-        # Claude Code session. The guard is for interactive terminal conflicts;
+-        # programmatic subprocess usage is safe.
+-        env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+-
+-        process = subprocess.Popen(
+-            cmd,
+-            stdout=subprocess.PIPE,
+-            stderr=subprocess.DEVNULL,
+-            cwd=project_root,
+-            env=env,
+-        )
++        (skill_dir / "SKILL.md").write_text(skill_content)
++
++        with temporary_agent(
++            Path(project_root), f"skill-eval-{unique_id}", "ask", EVAL_ALLOWED_ACTIONS
++        ) as agent:
++            process = subprocess.Popen(
++                opencode_run_command(agent, model),
++                stdin=subprocess.PIPE,
++                stdout=subprocess.PIPE,
++                stderr=subprocess.DEVNULL,
++                cwd=project_root,
++            )
++            process.stdin.write(query.encode("utf-8"))
++            process.stdin.close()
++
++            start_time = time.time()
++            buffer = ""
+ 
+-        triggered = False
+-        start_time = time.time()
+-        buffer = ""
+-        # Track state for stream event detection
+-        pending_tool_name = None
+-        accumulated_json = ""
+-
+-        try:
+-            while time.time() - start_time < timeout:
+-                if process.poll() is not None:
+-                    remaining = process.stdout.read()
+-                    if remaining:
+-                        buffer += remaining.decode("utf-8", errors="replace")
+-                    break
+-
+-                ready, _, _ = select.select([process.stdout], [], [], 1.0)
+-                if not ready:
+-                    continue
+-
+-                chunk = os.read(process.stdout.fileno(), 8192)
+-                if not chunk:
+-                    break
+-                buffer += chunk.decode("utf-8", errors="replace")
+-
+-                while "\n" in buffer:
+-                    line, buffer = buffer.split("\n", 1)
+-                    line = line.strip()
+-                    if not line:
++            try:
++                while time.time() - start_time < timeout:
++                    if process.poll() is not None:
++                        remaining = process.stdout.read()
++                        if remaining:
++                            buffer += remaining.decode("utf-8", errors="replace")
++                        break
++
++                    ready, _, _ = select.select([process.stdout], [], [], 1.0)
++                    if not ready:
+                         continue
+ 
++                    chunk = os.read(process.stdout.fileno(), 8192)
++                    if not chunk:
++                        break
++                    buffer += chunk.decode("utf-8", errors="replace")
++
++                    while "\n" in buffer:
++                        line, buffer = buffer.split("\n", 1)
++                        line = line.strip()
++                        if not line:
++                            continue
++
++                        try:
++                            event = json.loads(line)
++                        except json.JSONDecodeError:
++                            continue
++
++                        event_type = event.get("type")
++                        part = event.get("part", {})
++                        if event_type == "tool_use":
++                            return _tool_use_triggered(part, clean_name)
++                        if event_type == "step_finish" and part.get("reason") != "tool-calls":
++                            return False
++
++                # Events that arrived just before the process exited
++                for line in buffer.splitlines():
+                     try:
+                         event = json.loads(line)
+                     except json.JSONDecodeError:
+                         continue
+-
+-                    # Early detection via stream events
+-                    if event.get("type") == "stream_event":
+-                        se = event.get("event", {})
+-                        se_type = se.get("type", "")
+-
+-                        if se_type == "content_block_start":
+-                            cb = se.get("content_block", {})
+-                            if cb.get("type") == "tool_use":
+-                                tool_name = cb.get("name", "")
+-                                if tool_name in ("Skill", "Read"):
+-                                    pending_tool_name = tool_name
+-                                    accumulated_json = ""
+-                                else:
+-                                    return False
+-
+-                        elif se_type == "content_block_delta" and pending_tool_name:
+-                            delta = se.get("delta", {})
+-                            if delta.get("type") == "input_json_delta":
+-                                accumulated_json += delta.get("partial_json", "")
+-                                if clean_name in accumulated_json:
+-                                    return True
+-
+-                        elif se_type in ("content_block_stop", "message_stop"):
+-                            if pending_tool_name:
+-                                return clean_name in accumulated_json
+-                            if se_type == "message_stop":
+-                                return False
+-
+-                    # Fallback: full assistant message
+-                    elif event.get("type") == "assistant":
+-                        message = event.get("message", {})
+-                        for content_item in message.get("content", []):
+-                            if content_item.get("type") != "tool_use":
+-                                continue
+-                            tool_name = content_item.get("name", "")
+-                            tool_input = content_item.get("input", {})
+-                            if tool_name == "Skill" and clean_name in tool_input.get("skill", ""):
+-                                triggered = True
+-                            elif tool_name == "Read" and clean_name in tool_input.get("file_path", ""):
+-                                triggered = True
+-                            return triggered
+-
+-                    elif event.get("type") == "result":
+-                        return triggered
+-        finally:
+-            # Clean up process on any exit path (return, exception, timeout)
+-            if process.poll() is None:
+-                process.kill()
+-                process.wait()
+-
+-        return triggered
++                    if event.get("type") == "tool_use":
++                        return _tool_use_triggered(event.get("part", {}), clean_name)
++            finally:
++                # Clean up process on any exit path (return, exception, timeout)
++                if process.poll() is None:
++                    process.kill()
++                    process.wait()
++
++        return False
+     finally:
+-        if command_file.exists():
+-            command_file.unlink()
++        shutil.rmtree(skill_dir, ignore_errors=True)
+ 
+ 
+ def run_eval(
+@@ -265,7 +225,7 @@ def main():
+     parser.add_argument("--timeout", type=int, default=30, help="Timeout per query in seconds")
+     parser.add_argument("--runs-per-query", type=int, default=3, help="Number of runs per query")
+     parser.add_argument("--trigger-threshold", type=float, default=0.5, help="Trigger rate threshold")
+-    parser.add_argument("--model", default=None, help="Model to use for claude -p (default: user's configured model)")
++    parser.add_argument("--model", default=None, help="Model for opencode run, as provider/model (default: the configured model)")
+     parser.add_argument("--verbose", action="store_true", help="Print progress to stderr")
+     args = parser.parse_args()
+ 
+diff --git a/scripts/utils.py b/scripts/utils.py
+index 51b6a07..695aec7 100644
+--- a/scripts/utils.py
++++ b/scripts/utils.py
+@@ -1,8 +1,100 @@
+ """Shared utilities for skill-creator scripts."""
+ 
++import json
++import subprocess
++from contextlib import contextmanager
+ from pathlib import Path
+ 
+ 
++def find_project_root() -> Path:
++    """Find the project root by walking up from cwd looking for .opencode/.
++
++    OpenCode discovers project skills and agents in .opencode/ directories from
++    the current directory up to the filesystem root, so the temporary files the
++    eval scripts write must land where `opencode run` will find them.
++    """
++    current = Path.cwd()
++    for parent in [current, *current.parents]:
++        if (parent / ".opencode").is_dir():
++            return parent
++    return current
++
++
++@contextmanager
++def temporary_agent(project_root: Path, name: str, default_effect: str, allow: list[str]):
++    """Write a hidden project agent for scripted runs and remove it afterwards.
++
++    Every action gets `default_effect` except the actions in `allow`. With
++    "ask", a non-interactive `opencode run` auto-rejects the call, so the model
++    still sees every tool (keeping its choices close to a normal session) but
++    nothing with side effects runs. With "deny", the tools are removed.
++
++    The agent has no body, so it keeps OpenCode's default system prompt.
++    """
++    agents_dir = project_root / ".opencode" / "agents"
++    agent_file = agents_dir / f"{name}.md"
++    rules = [("*", default_effect)] + [(action, "allow") for action in allow]
++    permissions = "".join(
++        f'  - action: "{action}"\n    resource: "*"\n    effect: {effect}\n'
++        for action, effect in rules
++    )
++    agents_dir.mkdir(parents=True, exist_ok=True)
++    agent_file.write_text(
++        "---\n"
++        "description: Temporary agent for skill-creator scripts\n"
++        "mode: primary\n"
++        "hidden: true\n"
++        "permissions:\n"
++        f"{permissions}"
++        "---\n"
++    )
++    try:
++        yield name
++    finally:
++        agent_file.unlink(missing_ok=True)
++
++
++def opencode_run_command(agent: str, model: str | None) -> list[str]:
++    """Build an `opencode run` command that reads the message from stdin.
++
++    The message goes over stdin because prompts can embed a whole SKILL.md, and
++    Linux limits a single argument to 128 KiB.
++    """
++    cmd = ["opencode", "run", "--format", "json", "--archived", "--agent", agent]
++    if model:
++        cmd.extend(["--model", model])
++    return cmd
++
++
++def opencode_text(message: str, project_root: Path, model: str | None, timeout: int = 300) -> str:
++    """Send one message through `opencode run` and return the reply text.
++
++    Runs with a temporary agent that denies every tool, so the reply is text.
++    """
++    with temporary_agent(project_root, "skill-creator-text", "deny", []) as agent:
++        result = subprocess.run(
++            opencode_run_command(agent, model),
++            input=message,
++            capture_output=True,
++            text=True,
++            cwd=project_root,
++            timeout=timeout,
++        )
++    if result.returncode != 0:
++        raise RuntimeError(
++            f"opencode run exited {result.returncode}\nstderr: {result.stderr}"
++        )
++    parts = []
++    for line in result.stdout.splitlines():
++        try:
++            event = json.loads(line)
++        except json.JSONDecodeError:
++            continue
++        if event.get("type") == "text":
++            parts.append(event.get("part", {}).get("text", ""))
++    return "".join(parts)
++
++
+ 
+ def parse_skill_md(skill_path: Path) -> tuple[str, str, str]:
+     """Parse a SKILL.md file, returning (name, description, full_content)."""

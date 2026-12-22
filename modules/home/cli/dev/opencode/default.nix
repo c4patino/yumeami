@@ -43,6 +43,7 @@ in {
         ".agents/skills/nixos".source = "${pkgs.nixos-skill}";
         ".agents/skills/nushell".source = "${pkgs.nu_scripts}/share/skills/nu_scripts/nushell";
         ".agents/skills/pr".source = inputs.dotfiles + "/.config/opencode/skills/pr";
+        ".agents/skills/skill-creator".source = "${pkgs.skill-creator-skill}";
         ".agents/skills/swe-multimodal-task-authoring".source = "${inputs.self}/secrets/crypt/opencode/skills/swe-multimodal-task-authoring";
         ".agents/skills/swe-multimodal-task-design".source = "${inputs.self}/secrets/crypt/opencode/skills/swe-multimodal-task-design";
         ".agents/skills/worktree".source = inputs.dotfiles + "/.config/opencode/skills/worktree";
