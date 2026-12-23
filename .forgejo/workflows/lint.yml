@@ -29,8 +29,6 @@ jobs:
         uses: https://github.com/cachix/cachix-action@v17
         with:
           name: nix-community
-      # --ci fails on any file that is not already formatted, instead of
-      # rewriting it; the devenv pre-commit hook formats files before commit
       - name: check formatting
         run: nix fmt -- --ci
   flake-check:
@@ -64,7 +62,9 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+      - name: install git-crypt
+        run: nix profile add nixpkgs#git-crypt
       - name: unlock git-crypt secrets
-        run: nix run nixpkgs#git-crypt -- unlock
+        run: git-crypt unlock
       - name: evaluate all flake outputs
         run: nix flake check --no-build
