@@ -50,6 +50,7 @@ python3.pkgs.buildPythonApplication rec {
     pysearpc
     python-dateutil
     python-ldap
+    pyyaml
     qrcode
     redis
     requests
