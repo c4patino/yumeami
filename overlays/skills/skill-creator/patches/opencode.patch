@@ -1,5 +1,5 @@
 diff --git a/SKILL.md b/SKILL.md
-index 65b3a40..73cf442 100644
+index 65b3a40..2e7c8ee 100644
 --- a/SKILL.md
 +++ b/SKILL.md
 @@ -11,7 +11,7 @@ At a high level, the process of creating a skill goes like this:
@@ -143,7 +143,7 @@ index 65b3a40..73cf442 100644
  4. The user can edit queries, toggle should-trigger, add/remove entries, then click "Export Eval Set"
  5. The file downloads to `~/Downloads/eval_set.json` — check the Downloads folder for the most recent version in case there are multiple (e.g., `eval_set (1).json`)
  
-@@ -376,28 +380,32 @@ This step matters — bad eval queries lead to bad descriptions.
+@@ -376,28 +380,34 @@ This step matters — bad eval queries lead to bad descriptions.
  
  Tell the user: "This will take some time — I'll run the optimization loop in the background and check on it periodically."
  
@@ -166,7 +166,9 @@ index 65b3a40..73cf442 100644
 +
 +Each query runs through `opencode run` with a temporary skill in `.opencode/skills/` and a temporary agent in `.opencode/agents/`, both removed when the query finishes. The agent may only use `skill`, `read`, `glob`, and `grep`; every other tool call is auto-rejected, so the runs have no side effects. The temporary files go in the nearest directory with a `.opencode/` folder, or the current directory, so run the loop from a project directory you can write to, never from the skill-creator directory itself (it may be read-only). The loop needs Python 3 and the `opencode` CLI.
 +
-+Installed skills stay visible during these runs, so the temporary skill competes with them, as it would in real use. If the skill you are optimizing is itself installed, the agent may load the installed copy instead and the query counts as a miss; tell the user, and have them disable the installed copy for the run (for example with a `skill` deny permission for its ID) so the scores reflect the description under test.
++Installed skills stay visible during these runs, so the temporary skill competes with them, as it would in real use. The one exception is the skill under test: the eval agent denies its ID, so an installed copy can't take the trigger from the description being scored. The ID comes from the skill's frontmatter `name`, so it only matches when that name equals the directory name.
++
++Each query runs with `opencode run --standalone`, a private server per run, so the background service's cached agent and skill lists can't hide the temporary files. Parallel workers share `.opencode/skills/`, and a load of any worker's copy counts as a trigger. Don't run two loops or evals for the same skill from the same directory at once, because their copies would mix. Use a separate project directory for each.
  
  While it runs, periodically tail the output to give the user updates on which iteration it's on and what the scores look like.
  
@@ -183,7 +185,7 @@ index 65b3a40..73cf442 100644
  
  ### Step 4: Apply the result
  
-@@ -405,54 +413,13 @@ Take `best_description` from the JSON output and update the skill's SKILL.md fro
+@@ -405,54 +415,13 @@ Take `best_description` from the JSON output and update the skill's SKILL.md fro
  
  ---
  
@@ -243,7 +245,7 @@ index 65b3a40..73cf442 100644
  
  ---
  
-@@ -473,13 +440,13 @@ Repeating one more time the core loop here for emphasis:
+@@ -473,13 +442,13 @@ Repeating one more time the core loop here for emphasis:
  
  - Figure out what the skill is about
  - Draft or edit the skill
@@ -609,7 +611,7 @@ index ed8e1dd..fee8277 100644
      # Extract and validate description
      description = frontmatter.get('description', '')
 diff --git a/scripts/run_eval.py b/scripts/run_eval.py
-index e58c70b..9b39ea2 100644
+index e58c70b..156e241 100644
 --- a/scripts/run_eval.py
 +++ b/scripts/run_eval.py
 @@ -1,14 +1,15 @@
@@ -630,7 +632,7 @@ index e58c70b..9b39ea2 100644
  import subprocess
  import sys
  import time
-@@ -16,20 +17,23 @@ import uuid
+@@ -16,20 +17,34 @@ import uuid
  from concurrent.futures import ProcessPoolExecutor, as_completed
  from pathlib import Path
  
@@ -647,25 +649,35 @@ index e58c70b..9b39ea2 100644
  
 -    Mimics how Claude Code discovers its project root, so the command file
 -    we create ends up where claude -p will look for it.
--    """
++def _temp_skill_prefix(skill_name: str) -> str:
++    """Return the ID prefix shared by every temporary copy of a skill."""
++    return f"{skill_name}-skill-"
++
++
++def _tool_use_triggered(part: dict, skill_name: str) -> bool:
++    """Return whether a tool_use part loads or reads a temporary copy of the skill.
++
++    Parallel workers write their copies to the same .opencode/skills/, all with
++    the same description, so the agent sees every copy and may load another
++    worker's. Any copy counts: they all carry the description under test.
+     """
 -    current = Path.cwd()
 -    for parent in [current, *current.parents]:
 -        if (parent / ".claude").is_dir():
 -            return parent
 -    return current
-+def _tool_use_triggered(part: dict, clean_name: str) -> bool:
-+    """Return whether a tool_use part loads or reads the temporary skill."""
++    prefix = _temp_skill_prefix(skill_name)
 +    tool = part.get("tool", "")
 +    tool_input = part.get("state", {}).get("input", {}) or {}
 +    if tool == "skill":
-+        return tool_input.get("id", "") == clean_name
++        return tool_input.get("id", "").startswith(prefix)
 +    if tool == "read":
-+        return clean_name in tool_input.get("path", "")
++        return prefix in tool_input.get("path", "")
 +    return False
  
  
  def run_single_query(
-@@ -42,143 +46,99 @@ def run_single_query(
+@@ -42,143 +57,106 @@ def run_single_query(
  ) -> bool:
      """Run a single query and return whether the skill was triggered.
  
@@ -676,14 +688,18 @@ index e58c70b..9b39ea2 100644
 -    full assistant message, which only arrives after tool execution.
 +    Writes a temporary skill to .opencode/skills/ so it appears in the list of
 +    available skills, then runs `opencode run` with the raw query and watches
-+    its JSON events. The first tool call decides the result: loading the
-+    temporary skill (or reading its files) counts as a trigger, and any other
-+    tool call, or a reply without tools, counts as no trigger.
++    its JSON events. The first tool call decides the result: loading a
++    temporary copy of the skill (or reading its files) counts as a trigger, and
++    any other tool call, or a reply without tools, counts as no trigger.
++
++    The eval agent denies the skill's own ID, so an installed copy of the skill
++    under test is hidden and cannot take the trigger from the temporary copy.
      """
      unique_id = uuid.uuid4().hex[:8]
-     clean_name = f"{skill_name}-skill-{unique_id}"
+-    clean_name = f"{skill_name}-skill-{unique_id}"
 -    project_commands_dir = Path(project_root) / ".claude" / "commands"
 -    command_file = project_commands_dir / f"{clean_name}.md"
++    clean_name = f"{_temp_skill_prefix(skill_name)}{unique_id}"
 +    skill_dir = Path(project_root) / ".opencode" / "skills" / clean_name
  
      try:
@@ -728,7 +744,11 @@ index e58c70b..9b39ea2 100644
 +        (skill_dir / "SKILL.md").write_text(skill_content)
 +
 +        with temporary_agent(
-+            Path(project_root), f"skill-eval-{unique_id}", "ask", EVAL_ALLOWED_ACTIONS
++            Path(project_root),
++            f"skill-eval-{unique_id}",
++            "ask",
++            EVAL_ALLOWED_ACTIONS,
++            deny_skills=[skill_name],
 +        ) as agent:
 +            process = subprocess.Popen(
 +                opencode_run_command(agent, model),
@@ -802,7 +822,7 @@ index e58c70b..9b39ea2 100644
 +                        event_type = event.get("type")
 +                        part = event.get("part", {})
 +                        if event_type == "tool_use":
-+                            return _tool_use_triggered(part, clean_name)
++                            return _tool_use_triggered(part, skill_name)
 +                        if event_type == "step_finish" and part.get("reason") != "tool-calls":
 +                            return False
 +
@@ -865,7 +885,7 @@ index e58c70b..9b39ea2 100644
 -
 -        return triggered
 +                    if event.get("type") == "tool_use":
-+                        return _tool_use_triggered(event.get("part", {}), clean_name)
++                        return _tool_use_triggered(event.get("part", {}), skill_name)
 +            finally:
 +                # Clean up process on any exit path (return, exception, timeout)
 +                if process.poll() is None:
@@ -880,7 +900,7 @@ index e58c70b..9b39ea2 100644
  
  
  def run_eval(
-@@ -265,7 +225,7 @@ def main():
+@@ -265,7 +243,7 @@ def main():
      parser.add_argument("--timeout", type=int, default=30, help="Timeout per query in seconds")
      parser.add_argument("--runs-per-query", type=int, default=3, help="Number of runs per query")
      parser.add_argument("--trigger-threshold", type=float, default=0.5, help="Trigger rate threshold")
@@ -890,10 +910,10 @@ index e58c70b..9b39ea2 100644
      args = parser.parse_args()
  
 diff --git a/scripts/utils.py b/scripts/utils.py
-index 51b6a07..695aec7 100644
+index 51b6a07..4ad4479 100644
 --- a/scripts/utils.py
 +++ b/scripts/utils.py
-@@ -1,8 +1,100 @@
+@@ -1,8 +1,118 @@
  """Shared utilities for skill-creator scripts."""
  
 +import json
@@ -917,7 +937,13 @@ index 51b6a07..695aec7 100644
 +
 +
 +@contextmanager
-+def temporary_agent(project_root: Path, name: str, default_effect: str, allow: list[str]):
++def temporary_agent(
++    project_root: Path,
++    name: str,
++    default_effect: str,
++    allow: list[str],
++    deny_skills: list[str] = (),
++):
 +    """Write a hidden project agent for scripted runs and remove it afterwards.
 +
 +    Every action gets `default_effect` except the actions in `allow`. With
@@ -925,14 +951,21 @@ index 51b6a07..695aec7 100644
 +    still sees every tool (keeping its choices close to a normal session) but
 +    nothing with side effects runs. With "deny", the tools are removed.
 +
++    Skill IDs in `deny_skills` are denied after the allows, and the last
++    matching rule wins, so OpenCode hides them from the agent's skill list.
++
 +    The agent has no body, so it keeps OpenCode's default system prompt.
 +    """
 +    agents_dir = project_root / ".opencode" / "agents"
 +    agent_file = agents_dir / f"{name}.md"
-+    rules = [("*", default_effect)] + [(action, "allow") for action in allow]
++    rules = (
++        [("*", "*", default_effect)]
++        + [(action, "*", "allow") for action in allow]
++        + [("skill", skill_id, "deny") for skill_id in deny_skills]
++    )
 +    permissions = "".join(
-+        f'  - action: "{action}"\n    resource: "*"\n    effect: {effect}\n'
-+        for action, effect in rules
++        f'  - action: "{action}"\n    resource: "{resource}"\n    effect: {effect}\n'
++        for action, resource, effect in rules
 +    )
 +    agents_dir.mkdir(parents=True, exist_ok=True)
 +    agent_file.write_text(
@@ -955,8 +988,13 @@ index 51b6a07..695aec7 100644
 +
 +    The message goes over stdin because prompts can embed a whole SKILL.md, and
 +    Linux limits a single argument to 128 KiB.
++
++    `--standalone` gives each run a private server. Without it, `opencode run`
++    attaches to the background service, which caches each project's agents
++    and skills and often misses the temporary files written just before the
++    run. The run then fails with "Agent not found" and reads as no trigger.
 +    """
-+    cmd = ["opencode", "run", "--format", "json", "--archived", "--agent", agent]
++    cmd = ["opencode", "run", "--standalone", "--format", "json", "--archived", "--agent", agent]
 +    if model:
 +        cmd.extend(["--model", model])
 +    return cmd
