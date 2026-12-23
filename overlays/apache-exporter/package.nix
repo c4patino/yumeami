@@ -3,18 +3,17 @@
   fetchFromGitHub,
   buildGoModule,
 }: let
-  goSrc = fetchFromGitHub {
-    owner = "Lusitaniae";
-    repo = "apache_exporter";
-    rev = "ec3720f9fea0be9b1f85ed40c1c4c5b493c1784f";
-    hash = "sha256-XhhQA65TA5FRbZLb5CKhpdU8zS69J08i95I+5uFs82A=";
-  };
 in
   buildGoModule rec {
     pname = "apache_exporter";
     version = "1.1.3";
 
-    src = goSrc;
+    src = fetchFromGitHub {
+      owner = "Lusitaniae";
+      repo = "apache_exporter";
+      rev = "v${version}";
+      hash = "sha256-XhhQA65TA5FRbZLb5CKhpdU8zS69J08i95I+5uFs82A=";
+    };
 
     vendorHash = "sha256-+TxDc9VRytgn8UiBg8CI3+TuHgV2w//ISQnRAmadpdg=";
 
