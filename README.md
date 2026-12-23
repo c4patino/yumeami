@@ -1,6 +1,6 @@
 # ゆめあみ (yumeami)
 
-![logo](./demo.png)
+![logo](./demo.webp)
 
 Meticulously crafted collection of NixOS configurations tailored for my
 systems. This repository encapsulates a unified setup across different
