@@ -5,28 +5,28 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "qui";
-  version = "1.39.0";
+  version = "1.40.0";
 
   src =
     {
       x86_64-linux = fetchzip {
         url = "https://github.com/autobrr/qui/releases/download/v${version}/qui_${version}_linux_x86_64.tar.gz";
-        hash = "sha256-JgiJvxiG6TgO92Tpm5BRIwexyXEWM7gSEnOB6IyLAAQ=";
+        hash = "sha256-1YQYpnhdt0Iojk4kyk4OAEYaybBUGlNx/9BtUUdkJP0=";
         stripRoot = false;
       };
       aarch64-linux = fetchzip {
         url = "https://github.com/autobrr/qui/releases/download/v${version}/qui_${version}_linux_arm64.tar.gz";
-        hash = "sha256-0MaZp1gi9gjRedwLOiJpKphf3X8O2ufwIwT/c3EogZY=";
+        hash = "sha256-Ouo/i25yBaENq4PLROIybOIscVISFz7dWKHpdcykAmc=";
         stripRoot = false;
       };
       x86_64-darwin = fetchzip {
         url = "https://github.com/autobrr/qui/releases/download/v${version}/qui_${version}_darwin_x86_64.tar.gz";
-        hash = "sha256-kZ6zw/KgrW39FhJXxDoiNmwwAxmmSQ/AKCwuBVPVkzc=";
+        hash = "sha256-yUVDbJWGCdni1LCVNxmZq48x1PAcBk5QDCYdGGtkVx4=";
         stripRoot = false;
       };
       aarch64-darwin = fetchzip {
         url = "https://github.com/autobrr/qui/releases/download/v${version}/qui_${version}_darwin_arm64.tar.gz";
-        hash = "sha256-dGHZH3jLwVByrHagiGHSfVQWN9Qw+7e9qu7F6mjTYFM=";
+        hash = "sha256-caqYU+R1srsv79/teQiq4Gz8XJohJlGI/r0VLvdgdY0=";
         stripRoot = false;
       };
     }.${
