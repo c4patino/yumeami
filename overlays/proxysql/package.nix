@@ -23,13 +23,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "proxysql";
-  version = "3.0.14";
+  version = "3.1.14";
 
   src = fetchFromGitHub {
     owner = "sysown";
     repo = "proxysql";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-4IiQrSn9C1+RIO3rdWouI/PXUaZXiHNgm+E+Zn0jLy8=";
+    hash = "sha256-mWNhi9fngXpoyhWLr8FAAUJMxqmMDc/U25mjHPvtSno=";
   };
 
   nativeBuildInputs = [
