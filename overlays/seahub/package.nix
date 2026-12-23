@@ -16,7 +16,7 @@ python3.pkgs.buildPythonApplication rec {
     owner = "haiwen";
     repo = "seahub";
     rev = "v${version}-server";
-    hash = "sha256-ansfSsIE+Qh40wo01+TIcQuwm34/g7lC/NH/sAvhHVc=";
+    hash = "sha256-ADhZij6N4LW5lOgbdODqB2jZyV5LcafGSxU65mZfZmc=";
   };
 
   dontBuild = true;
