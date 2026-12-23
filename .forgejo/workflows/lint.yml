@@ -67,4 +67,6 @@ jobs:
       - name: unlock git-crypt secrets
         run: git-crypt unlock
       - name: evaluate all flake outputs
-        run: nix flake check --no-build
+        run: |
+          nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: c: c.config.system.build.toplevel.drvPath)'
+          nix flake check --no-build
