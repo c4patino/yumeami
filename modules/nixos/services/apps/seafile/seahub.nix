@@ -26,6 +26,43 @@
   };
 
   isEnabled = hostHasService networkCfg.registry hostName "seafile";
+
+  # Apply seahub's raw upgrade SQL (scripts/upgrade/sql/<version>/mysql/*.sql)
+  # for every release newer than the version passed as $1, oldest first. This
+  # mirrors upstream's db_update_helper.py, which runs each statement and only
+  # warns on failure; `mariadb --force` gives the same behaviour, so statements
+  # that were already applied (e.g. by `manage.py migrate`) are skipped.
+  upgradeSql = pkgs.writeShellScript "seahub-upgrade-sql" ''
+    set -eu
+    from="$1"
+    sqlRoot=${pkgs.seahub}/scripts/upgrade/sql
+    export MYSQL_PWD="$SEAFILE_MYSQL_DB_PASSWORD"
+
+    for version in $(ls "$sqlRoot" | sort -V); do
+      newest=$(printf '%s\n%s\n' "$from" "$version" | sort -V | tail -n1)
+      if [ "$version" = "$from" ] || [ "$newest" != "$version" ]; then
+        continue
+      fi
+
+      for sql in "$sqlRoot/$version"/mysql/*.sql; do
+        [ -e "$sql" ] || continue
+        case "$(basename "$sql" .sql)" in
+          ccnet) db="$SEAFILE_MYSQL_DB_CCNET_DB_NAME" ;;
+          seafile) db="$SEAFILE_MYSQL_DB_SEAFILE_DB_NAME" ;;
+          seahub | seafevents) db="$SEAFILE_MYSQL_DB_SEAHUB_DB_NAME" ;;
+          *) continue ;;
+        esac
+
+        echo "Applying seafile $version upgrade SQL $(basename "$sql") to $db"
+        ${pkgs.mariadb.client}/bin/mariadb --force \
+          --user="$SEAFILE_MYSQL_DB_USER" \
+          --host="$SEAFILE_MYSQL_DB_HOST" \
+          --port="$SEAFILE_MYSQL_DB_PORT" \
+          --database="$db" < "$sql" \
+          || echo "Some statements in $sql failed (usually already applied)" >&2
+      done
+    done
+  '';
 in {
   config = mkIf isEnabled {
     systemd.services.seahub = mkMerge [
@@ -108,8 +145,10 @@ in {
               echo "${pkgs.seahub.version}-mysql" > "${cfg.root}/seahub-setup"
           fi
 
-          if [ $(cat "${cfg.root}/seahub-setup" | cut -d"-" -f1) != "${pkgs.seahub.version}" ]; then
+          setupVersion=$(cut -d"-" -f1 "${cfg.root}/seahub-setup")
+          if [ "$setupVersion" != "${pkgs.seahub.version}" ]; then
               ${pkgs.seahub}/manage.py migrate
+              ${upgradeSql} "$setupVersion"
               echo "${pkgs.seahub.version}-mysql" > "${cfg.root}/seahub-setup"
           fi
 
