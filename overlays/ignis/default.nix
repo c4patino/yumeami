@@ -1,9 +1,9 @@
 {...}: final: prev: let
   # Single source of truth: the ignis git tag pins both the ignis version
   # and the Obsidian version its shim is built against, e.g.
-  # "v0.9.1+obsidian.1.15.1". Bump `version` and update the two hashes
+  # "v0.9.2+obsidian.1.15.1". Bump `version` and update the two hashes
   # below; the Obsidian version is derived from the tag, never typed twice.
-  version = "0.9.1";
+  version = "0.9.2";
   tag = "v${version}+obsidian.1.15.1";
 
   obsidianVersion = builtins.head (builtins.match "v[0-9.]+\\+obsidian\\.([0-9.]+)" tag);

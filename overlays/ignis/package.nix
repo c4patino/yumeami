@@ -17,10 +17,10 @@ buildNpmPackage {
     owner = "Nystik-gh";
     repo = "ignis";
     rev = tag;
-    hash = "sha256-O8Ywhb+Em8VNxCDv3K68ZT4Q7G7B9yxq2eXtx2KC4aY=";
+    hash = "sha256-TdIitli8jcL/oJg6xrYAJRW8yyHVnaV4+Je2WYMxtLA=";
   };
 
-  npmDepsHash = "sha256-wncZOMNSzNypyh8jn4FZEz+T36meeP+/sarokttU86s=";
+  npmDepsHash = "sha256-dSD1k5/CtHKzJ0pxXy4iTzPHNO4kTA/QWpQP7+3uang=";
   npmDepsFetcherVersion = 2;
 
   nativeBuildInputs = [
