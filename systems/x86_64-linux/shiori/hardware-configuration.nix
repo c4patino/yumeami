@@ -15,6 +15,8 @@
     kernelModules = ["kvm-intel"];
     extraModulePackages = [];
 
+    kernelParams = ["pcie_aspm=force"];
+
     initrd = {
       availableKernelModules = [
         "ahci"
