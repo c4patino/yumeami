@@ -68,6 +68,12 @@ in {
         "rd.udev.log_level=3"
         "udev.log_priority=3"
       ];
+
+      kernelModules = ["tcp_bbr"];
+      kernel.sysctl = {
+        "net.ipv4.tcp_congestion_control" = "bbr";
+        "net.ipv4.tcp_wmem" = "4096 16384 16777216";
+      };
     };
 
     environment.systemPackages = with pkgs; [
