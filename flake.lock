@@ -1470,11 +1470,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1797612169,
-        "narHash": "sha256-+hbUclHJyojvmWa1hQ1Lk3wW2g8DYyuBLDiU/RHdE5k=",
+        "lastModified": 1798341883,
+        "narHash": "sha256-Mzj21ZYix/h/gL52CncHDo3SEVzT3cKU5mst55+Buic=",
         "ref": "main",
-        "rev": "73366ed629008b0002514441c9b108af7eee2b92",
-        "revCount": 120,
+        "rev": "0d3679301e39150f8fbabca47fcba4836bcf80c6",
+        "revCount": 121,
         "type": "git",
         "url": "https://git.cpatino.com/c4patino/yumevim-nix"
       },
