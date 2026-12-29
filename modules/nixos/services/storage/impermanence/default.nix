@@ -67,6 +67,7 @@ in {
         directories = [
           # keep-sorted start
           ".android"
+          ".cache/claude-cli-nodejs"
           ".cache/direnv"
           ".cache/spotify"
           ".cache/spotify-player"
@@ -79,6 +80,7 @@ in {
           ".config/Slack"
           ".config/VirtualBox"
           ".config/autostart"
+          ".config/claude"
           ".config/discord"
           ".config/gh"
           ".config/libreoffice"
@@ -115,6 +117,7 @@ in {
           ".local/state/opencode"
           ".local/state/wireplumber"
           ".m2"
+          ".micro1-helix"
           ".pm2"
           ".stack"
           ".steam"

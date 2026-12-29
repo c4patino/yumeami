@@ -15,13 +15,19 @@ in {
   };
 
   config = mkIf cfg.enable {
-    home.packages = with pkgs; [
-      claude-code
-      devenv
-      mprocs
-      terraform
-      tokei
-    ];
+    home = {
+      packages = with pkgs; [
+        claude-code
+        devenv
+        mprocs
+        terraform
+        tokei
+      ];
+
+      sessionVariables = {
+        CLAUDE_CONFIG_DIR = "${config.xdg.configHome}/claude";
+      };
+    };
 
     ${namespace} = {
       cli.dev = {
