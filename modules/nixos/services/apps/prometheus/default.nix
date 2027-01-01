@@ -15,6 +15,7 @@
   apacheEntries = resolveServiceEntries "apache-exporter" registry;
   blockyEntries = resolveServiceEntries "blocky-metrics" registry;
   postgresEntries = resolveServiceEntries "postgres-exporter" registry;
+  alertmanagerEntries = resolveServiceEntries "alertmanager" registry;
 
   mkTargets = entries: defaultPort:
     entries
@@ -36,6 +37,7 @@ in {
   imports = [
     ./exporters/node-exporter.nix
     ./exporters/postgres-exporter.nix
+    ./rules.nix
   ];
 
   config = mkIf isEnabled {
@@ -45,7 +47,21 @@ in {
 
       retentionTime = "30d";
 
+      webExternalUrl = "https://prometheus.yumeami.sh";
+
       checkConfig = "syntax-only";
+
+      alertmanagers = [
+        {
+          static_configs = [
+            {
+              targets =
+                alertmanagerEntries
+                |> map (entry: "${mapTargetIP networkCfg.devices entry.host hostName}:${toString entry.port}");
+            }
+          ];
+        }
+      ];
 
       globalConfig = {
         scrape_interval = "15s";
@@ -80,6 +96,10 @@ in {
         {
           job_name = "postgres";
           static_configs = mkTargets postgresEntries 9187;
+        }
+        {
+          job_name = "alertmanager";
+          static_configs = mkTargets alertmanagerEntries 9093;
         }
         {
           job_name = "uptime-kuma";
