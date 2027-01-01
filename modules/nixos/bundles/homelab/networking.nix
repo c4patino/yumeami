@@ -84,6 +84,9 @@ in {
             port = 5502;
             internal = true;
           };
+          loki = {
+            port = 5503;
+          };
 
           node-exporter = {
             port = 9100;

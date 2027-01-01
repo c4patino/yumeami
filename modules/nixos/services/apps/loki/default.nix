@@ -1,0 +1,82 @@
+{
+  config,
+  lib,
+  namespace,
+  ...
+}: let
+  inherit (lib) mkIf;
+  inherit (lib.${namespace}) getAttrByNamespace hostHasService mkPersistDir resolveServicePort waitForNetwork;
+  inherit (config.networking) hostName;
+
+  networkCfg = getAttrByNamespace config "${namespace}.services.networking";
+  registry = networkCfg.registry;
+
+  isEnabled = hostHasService registry hostName "loki";
+  port = resolveServicePort registry "loki" 3100;
+
+  dataDir = config.services.loki.dataDir;
+in {
+  config = mkIf isEnabled {
+    services.loki = {
+      enable = true;
+
+      configuration = {
+        auth_enabled = false;
+
+        server = {
+          http_listen_address = "0.0.0.0";
+          http_listen_port = port;
+          grpc_listen_address = "127.0.0.1";
+          grpc_listen_port = 9096;
+          log_level = "warn";
+        };
+
+        common = {
+          path_prefix = dataDir;
+          replication_factor = 1;
+          instance_addr = "127.0.0.1";
+          ring.kvstore.store = "inmemory";
+          storage.filesystem = {
+            chunks_directory = "${dataDir}/chunks";
+            rules_directory = "${dataDir}/rules";
+          };
+        };
+
+        schema_config.configs = [
+          {
+            from = "2026-12-01";
+            store = "tsdb";
+            object_store = "filesystem";
+            schema = "v13";
+            index = {
+              prefix = "index_";
+              period = "24h";
+            };
+          }
+        ];
+
+        limits_config = {
+          retention_period = "720h";
+          reject_old_samples = true;
+          reject_old_samples_max_age = "168h";
+        };
+
+        compactor = {
+          working_directory = "${dataDir}/compactor";
+          compaction_interval = "10m";
+          retention_enabled = true;
+          retention_delete_delay = "2h";
+          delete_request_store = "filesystem";
+        };
+
+        analytics.reporting_enabled = false;
+      };
+    };
+
+    systemd.services.loki = waitForNetwork;
+
+    ${namespace}.services.storage.impermanence.folders = [
+      (mkPersistDir config "loki" dataDir "700")
+    ];
+  };
+}

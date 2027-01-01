@@ -4,8 +4,8 @@
   namespace,
   ...
 }: let
-  inherit (lib) mkIf mkMerge;
-  inherit (lib.${namespace}) getAttrByNamespace hostHasService resolveDatabaseHost resolveDatabaseIP resolveServicePort waitForNetwork;
+  inherit (lib) mkIf mkMerge take;
+  inherit (lib.${namespace}) getAttrByNamespace hostHasService mapTargetIP resolveDatabaseHost resolveDatabaseIP resolveServiceEntries resolveServicePort waitForNetwork;
   inherit (config.networking) hostName;
 
   pgCfg = getAttrByNamespace config "${namespace}.services.storage.postgresql";
@@ -53,21 +53,29 @@ in {
       };
 
       provision = {
-        datasources.settings.datasources = [
-          {
-            name = "Prometheus";
-            type = "prometheus";
-            uid = "prometheus";
+        datasources.settings.datasources =
+          [
+            {
+              name = "Prometheus";
+              type = "prometheus";
+              uid = "prometheus";
+              access = "proxy";
+              isDefault = true;
+              url = "http://localhost:${toString (resolveServicePort networkCfg.registry "prometheus" 9090)}";
+              jsonData = {
+                prometheusType = "prometheus";
+                prometheusVersion = "2.x";
+                timeInterval = "30s";
+              };
+            }
+          ]
+          ++ map (loki: {
+            name = "Loki";
+            type = "loki";
+            uid = "loki";
             access = "proxy";
-            isDefault = true;
-            url = "http://localhost:${toString (resolveServicePort networkCfg.registry "prometheus" 9090)}";
-            jsonData = {
-              prometheusType = "prometheus";
-              prometheusVersion = "2.x";
-              timeInterval = "30s";
-            };
-          }
-        ];
+            url = "http://${mapTargetIP networkCfg.devices loki.host hostName}:${toString loki.port}";
+          }) (take 1 (resolveServiceEntries "loki" networkCfg.registry));
       };
     };
 
