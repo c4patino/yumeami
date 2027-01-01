@@ -91,6 +91,9 @@ in {
           node-exporter = {
             port = 9100;
           };
+          alloy = {
+            port = 12345;
+          };
           apache-exporter = {
             port = 9117;
           };
@@ -114,6 +117,9 @@ in {
 
           node-exporter = {
             port = 9100;
+          };
+          alloy = {
+            port = 12345;
           };
           apache-exporter = {
             port = 9117;
@@ -180,6 +186,9 @@ in {
           node-exporter = {
             port = 9100;
           };
+          alloy = {
+            port = 12345;
+          };
           apache-exporter = {
             port = 9117;
           };
@@ -231,6 +240,9 @@ in {
 
           node-exporter = {
             port = 9100;
+          };
+          alloy = {
+            port = 12345;
           };
           apache-exporter = {
             port = 9117;
