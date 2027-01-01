@@ -196,7 +196,7 @@ in {
 
               RewriteEngine On
 
-              RewriteCond %{REMOTE_ADDR} !(^127\\.0\\.0\\.1$|^::1$)
+              RewriteCond %{REMOTE_ADDR} !(^127\.0\.0\.1$|^::1$)
               RewriteRule ^ - [L,R=404]
 
               ${localhostProxyConfig}
