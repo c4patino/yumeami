@@ -81,6 +81,9 @@ in {
           node-exporter = {
             port = 9100;
           };
+          apache-exporter = {
+            port = 9117;
+          };
         };
 
         tobira = {
@@ -98,6 +101,9 @@ in {
 
           node-exporter = {
             port = 9100;
+          };
+          apache-exporter = {
+            port = 9117;
           };
         };
 
@@ -161,6 +167,9 @@ in {
           node-exporter = {
             port = 9100;
           };
+          apache-exporter = {
+            port = 9117;
+          };
         };
 
         shiori = {
@@ -203,6 +212,9 @@ in {
 
           node-exporter = {
             port = 9100;
+          };
+          apache-exporter = {
+            port = 9117;
           };
         };
       };

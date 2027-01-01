@@ -18,6 +18,7 @@ in {
     systemd.services.apache-exporter = mkMerge [
       {
         description = "Prometheus Apache exporter";
+        wantedBy = ["multi-user.target"];
         after = ["httpd.service"];
         wants = ["httpd.service"];
 
