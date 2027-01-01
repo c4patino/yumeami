@@ -16,6 +16,8 @@
   blockyEntries = resolveServiceEntries "blocky-metrics" registry;
   postgresEntries = resolveServiceEntries "postgres-exporter" registry;
   alertmanagerEntries = resolveServiceEntries "alertmanager" registry;
+  lokiEntries = resolveServiceEntries "loki" registry;
+  alloyEntries = resolveServiceEntries "alloy" registry;
 
   mkTargets = entries: defaultPort:
     entries
@@ -100,6 +102,14 @@ in {
         {
           job_name = "alertmanager";
           static_configs = mkTargets alertmanagerEntries 9093;
+        }
+        {
+          job_name = "loki";
+          static_configs = mkTargets lokiEntries 3100;
+        }
+        {
+          job_name = "alloy";
+          static_configs = mkTargets alloyEntries 12345;
         }
         {
           job_name = "uptime-kuma";
