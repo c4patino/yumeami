@@ -23,6 +23,8 @@
       labels.host = entry.host;
     });
 
+  monitorEntries = resolveServiceEntries "monitor" registry;
+
   isEnabled = hostHasService registry hostName "prometheus";
   port = resolveServicePort registry "prometheus" 9090;
 in {
@@ -36,6 +38,8 @@ in {
       port = port;
 
       retentionTime = "30d";
+
+      checkConfig = "syntax-only";
 
       globalConfig = {
         scrape_interval = "15s";
@@ -51,10 +55,21 @@ in {
           job_name = "apache";
           static_configs = mkTargets apacheEntries 9117;
         }
+        {
+          job_name = "uptime-kuma";
+          metrics_path = "/metrics";
+          basic_auth = {
+            username = "prometheus";
+            password_file = config.sops.secrets."uptime-kuma/key".path;
+          };
+          static_configs = mkTargets monitorEntries 5200;
+        }
       ];
     };
 
     systemd.services.prometheus = waitForNetwork;
+
+    sops.secrets."uptime-kuma/key".owner = "prometheus";
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "prometheus" "/var/lib/prometheus2" "700")
