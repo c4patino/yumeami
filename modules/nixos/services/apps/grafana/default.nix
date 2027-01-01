@@ -15,6 +15,10 @@
   isEnabled = hostHasService networkCfg.registry hostName "grafana";
   port = resolveServicePort networkCfg.registry "grafana" 5500;
 in {
+  imports = [
+    ./dashboards.nix
+  ];
+
   config = mkIf isEnabled {
     services.grafana = {
       enable = true;
