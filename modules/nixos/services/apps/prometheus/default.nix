@@ -5,13 +5,33 @@
   ...
 }: let
   inherit (lib) mkIf;
-  inherit (lib.${namespace}) getAttrByNamespace hostHasService mkPersistDir resolveServicePort waitForNetwork;
+  inherit (lib.${namespace}) getAttrByNamespace hostHasService mapTargetIP mkPersistDir resolveServiceEntries resolveServicePort waitForNetwork;
   inherit (config.networking) hostName;
 
   networkCfg = getAttrByNamespace config "${namespace}.services.networking";
+  registry = networkCfg.registry;
 
-  isEnabled = hostHasService networkCfg.registry hostName "prometheus";
-  port = resolveServicePort networkCfg.registry "prometheus" 9090;
+  nodeEntries = resolveServiceEntries "node-exporter" registry;
+  apacheEntries = resolveServiceEntries "apache-exporter" registry;
+  blockyEntries = resolveServiceEntries "blocky-metrics" registry;
+  postgresEntries = resolveServiceEntries "postgres-exporter" registry;
+
+  mkTargets = entries: defaultPort:
+    entries
+    |> map (entry: {
+      targets = [
+        "${mapTargetIP networkCfg.devices entry.host hostName}:${toString (entry.port or defaultPort)}"
+      ];
+      labels = {
+        host = entry.host;
+        instance = entry.host;
+      };
+    });
+
+  monitorEntries = resolveServiceEntries "monitor" registry;
+
+  isEnabled = hostHasService registry hostName "prometheus";
+  port = resolveServicePort registry "prometheus" 9090;
 in {
   imports = [
     ./exporters/node-exporter.nix
@@ -22,9 +42,60 @@ in {
     services.prometheus = {
       enable = true;
       port = port;
+
+      retentionTime = "30d";
+
+      checkConfig = "syntax-only";
+
+      globalConfig = {
+        scrape_interval = "15s";
+        evaluation_interval = "15s";
+      };
+
+      scrapeConfigs = [
+        {
+          job_name = "prometheus";
+          static_configs = [
+            {
+              targets = ["127.0.0.1:${toString port}"];
+              labels = {
+                host = hostName;
+                instance = hostName;
+              };
+            }
+          ];
+        }
+        {
+          job_name = "node";
+          static_configs = mkTargets nodeEntries 9100;
+        }
+        {
+          job_name = "apache";
+          static_configs = mkTargets apacheEntries 9117;
+        }
+        {
+          job_name = "blocky";
+          static_configs = mkTargets blockyEntries 4000;
+        }
+        {
+          job_name = "postgres";
+          static_configs = mkTargets postgresEntries 9187;
+        }
+        {
+          job_name = "uptime-kuma";
+          metrics_path = "/metrics";
+          basic_auth = {
+            username = "prometheus";
+            password_file = config.sops.secrets."uptime-kuma/key".path;
+          };
+          static_configs = mkTargets monitorEntries 5200;
+        }
+      ];
     };
 
     systemd.services.prometheus = waitForNetwork;
+
+    sops.secrets."uptime-kuma/key".owner = "prometheus";
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "prometheus" "/var/lib/prometheus2" "700")
