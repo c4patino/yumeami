@@ -42,6 +42,8 @@ in {
           };
         };
 
+        ingester.max_chunk_age = "24h";
+
         schema_config.configs = [
           {
             from = "2026-12-01";
@@ -69,6 +71,7 @@ in {
           retention_enabled = true;
           retention_delete_delay = "2h";
           delete_request_store = "filesystem";
+          delete_request_cancel_period = "10m";
         };
 
         analytics.reporting_enabled = false;
