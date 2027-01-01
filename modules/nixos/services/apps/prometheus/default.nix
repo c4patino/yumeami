@@ -13,6 +13,10 @@
   isEnabled = hostHasService networkCfg.registry hostName "prometheus";
   port = resolveServicePort networkCfg.registry "prometheus" 9090;
 in {
+  imports = [
+    ./exporters/node-exporter.nix
+  ];
+
   config = mkIf isEnabled {
     services.prometheus = {
       enable = true;
