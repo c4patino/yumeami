@@ -57,6 +57,37 @@
 
     loki.source.file "httpd" {
       targets    = discovery.relabel.httpd.output
+      forward_to = [loki.process.httpd.receiver]
+    }
+
+    loki.process "httpd" {
+      stage.match {
+        selector = "{log=\"access\"}"
+
+        stage.regex {
+          expression = "^\\S+ \\S+ \\S+ \\[(?P<time>[^\\]]+)\\]"
+        }
+
+        stage.timestamp {
+          source = "time"
+          format = "02/Jan/2006:15:04:05 -0700"
+        }
+      }
+
+      stage.match {
+        selector = "{log=\"error\"}"
+
+        stage.regex {
+          expression = "^\\[(?P<time>[^\\]]+)\\]"
+        }
+
+        stage.timestamp {
+          source   = "time"
+          format   = "Mon Jan 02 15:04:05.000000 2006"
+          location = "${config.time.timeZone}"
+        }
+      }
+
       forward_to = [loki.write.default.receiver]
     }
   '';
