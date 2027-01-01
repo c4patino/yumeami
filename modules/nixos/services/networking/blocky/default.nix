@@ -5,7 +5,7 @@
   pkgs,
   ...
 }: let
-  inherit (lib) filterAttrs flatten listToAttrs mapAttrsToList mkIf;
+  inherit (lib) filterAttrs flatten listToAttrs mapAttrsToList mkIf optionalAttrs;
   inherit (lib.${namespace}) flattenHostServices getAttrByNamespace hostHasService resolveGatewayHost resolveHostIP resolveServicePort;
   inherit (config.networking) hostName;
 
@@ -16,6 +16,9 @@
   isEnabled = hostHasService networkCfg.registry hostName "blocky";
   port = resolveServicePort networkCfg.registry "blocky" 53;
   unboundPort = (networkCfg.registry.${hostName}.unbound or {}).port or 54;
+
+  metricsEnabled = hostHasService networkCfg.registry hostName "blocky-metrics";
+  metricsPort = networkCfg.registry.${hostName}.blocky-metrics.port or 4000;
 in {
   config = mkIf isEnabled {
     assertions = [
@@ -30,9 +33,18 @@ in {
       settings = {
         connectIPVersion = "v4";
 
-        ports = {
-          dns = 53;
-          tls = 853;
+        ports =
+          {
+            dns = 53;
+            tls = 853;
+          }
+          // optionalAttrs metricsEnabled {
+            http = metricsPort;
+          };
+
+        prometheus = mkIf metricsEnabled {
+          enable = true;
+          path = "/metrics";
         };
 
         upstreams = {
@@ -90,7 +102,7 @@ in {
                 networkCfg.registry
                 |> flattenHostServices
                 |> filterAttrs (_: svc: svc.public)
-                |> mapAttrsToList (name: svc: {
+                |> mapAttrsToList (name: _: {
                   name = "${name}.cpatino.com";
                   value = resolveHostIP networkCfg.devices gatewayHost;
                 })

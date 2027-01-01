@@ -61,6 +61,9 @@ in {
           unbound = {
             port = 54;
           };
+          blocky-metrics = {
+            port = 4000;
+          };
           monitor = {
             port = 5200;
             internal = true;
@@ -92,6 +95,9 @@ in {
           };
           unbound = {
             port = 54;
+          };
+          blocky-metrics = {
+            port = 4000;
           };
           miasma = {
             port = 9999;
@@ -178,6 +184,9 @@ in {
           };
           unbound = {
             port = 54;
+          };
+          blocky-metrics = {
+            port = 4000;
           };
           seerr = {
             port = 5055;
