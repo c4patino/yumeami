@@ -5,7 +5,7 @@
   namespace,
   ...
 }: let
-  inherit (lib) concatStringsSep genAttrs getAttr hasAttr importJSON mkIf;
+  inherit (lib) concatStringsSep elem genAttrs getAttr hasAttr importJSON mkIf optionalString;
   inherit (lib.${namespace}) getAttrByNamespace getIn mkPersistDir;
   inherit (config.networking) hostName;
   base = "${namespace}.services.storage.postgresql";
@@ -13,6 +13,8 @@
 
   port = 5601;
   pgbouncerPort = 5600;
+
+  sessionDatabases = ["grafana"];
 in {
   config = mkIf (hasAttr hostName cfg.databases && cfg.databases.${hostName} != []) (let
     hostDatabases = getAttr hostName cfg.databases;
@@ -45,7 +47,10 @@ in {
           databases =
             hostDatabases
             |> (dbs: dbs ++ ["postgres"])
-            |> (dbs: genAttrs dbs (db: "host=127.0.0.1 port=${toString port} dbname=${db}"));
+            |> (dbs:
+              genAttrs dbs (db:
+                "host=127.0.0.1 port=${toString port} dbname=${db}"
+                + optionalString (elem db sessionDatabases) " pool_mode=session"));
         };
       };
 

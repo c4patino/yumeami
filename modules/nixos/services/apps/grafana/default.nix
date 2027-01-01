@@ -38,6 +38,9 @@ in {
           name = "grafana";
           user = "grafana";
           password = "$__file{${config.sops.secrets."db/grafana".path}}";
+
+          max_idle_conn = 4;
+          max_open_conn = 8;
         };
 
         panels.enable_alpha = true;
