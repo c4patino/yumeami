@@ -102,6 +102,11 @@ in {
       };
     };
 
+    systemd.services.blocky = {
+      wants = ["unbound.service"];
+      after = ["unbound.service"];
+    };
+
     networking.firewall = {
       allowedTCPPorts = [port];
       allowedUDPPorts = [port];
