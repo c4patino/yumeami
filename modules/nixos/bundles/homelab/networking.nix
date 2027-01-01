@@ -80,6 +80,10 @@ in {
             port = 5501;
             internal = true;
           };
+          alertmanager = {
+            port = 5502;
+            internal = true;
+          };
 
           node-exporter = {
             port = 9100;
