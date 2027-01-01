@@ -15,6 +15,7 @@
 in {
   imports = [
     ./exporters/node-exporter.nix
+    ./exporters/postgres-exporter.nix
   ];
 
   config = mkIf isEnabled {

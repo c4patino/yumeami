@@ -176,6 +176,9 @@ in {
           apache-exporter = {
             port = 9117;
           };
+          postgres-exporter = {
+            port = 9187;
+          };
         };
 
         shiori = {
@@ -224,6 +227,9 @@ in {
           };
           apache-exporter = {
             port = 9117;
+          };
+          postgres-exporter = {
+            port = 9187;
           };
         };
       };
