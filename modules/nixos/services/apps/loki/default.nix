@@ -58,7 +58,8 @@ in {
         limits_config = {
           retention_period = "720h";
           reject_old_samples = true;
-          reject_old_samples_max_age = "168h";
+          reject_old_samples_max_age = "720h";
+          deletion_mode = "filter-and-delete";
           max_query_series = 5000;
         };
 
