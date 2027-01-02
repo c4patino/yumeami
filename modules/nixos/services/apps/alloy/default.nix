@@ -95,7 +95,14 @@
   configFile = pkgs.writeText "config.alloy" ''
     loki.write "default" {
       endpoint {
-        url = "${lokiUrl}"
+        url                 = "${lokiUrl}"
+        max_backoff_period  = "1m"
+        max_backoff_retries = 0
+      }
+
+      wal {
+        enabled         = true
+        max_segment_age = "24h"
       }
     }
 
@@ -143,6 +150,7 @@ in {
       extraFlags = [
         "--server.http.listen-addr=0.0.0.0:${toString port}"
         "--disable-reporting"
+        "--stability.level=experimental"
       ];
     };
 
