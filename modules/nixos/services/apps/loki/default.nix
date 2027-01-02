@@ -71,6 +71,7 @@ in {
           retention_enabled = true;
           retention_delete_delay = "2h";
           delete_request_store = "filesystem";
+          delete_request_store_db_type = "sqlite";
           delete_request_cancel_period = "10m";
         };
 
