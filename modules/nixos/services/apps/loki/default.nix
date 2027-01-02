@@ -4,7 +4,7 @@
   namespace,
   ...
 }: let
-  inherit (lib) mkIf;
+  inherit (lib) mkIf mkMerge;
   inherit (lib.${namespace}) getAttrByNamespace hostHasService mkPersistDir resolveServicePort waitForNetwork;
   inherit (config.networking) hostName;
 
@@ -44,6 +44,8 @@ in {
 
         ingester.max_chunk_age = "24h";
 
+        querier.max_concurrent = 2;
+
         schema_config.configs = [
           {
             from = "2026-12-01";
@@ -63,6 +65,8 @@ in {
           reject_old_samples_max_age = "720h";
           deletion_mode = "filter-and-delete";
           max_query_series = 5000;
+          max_query_parallelism = 4;
+          tsdb_max_query_parallelism = 8;
         };
 
         compactor = {
@@ -79,7 +83,16 @@ in {
       };
     };
 
-    systemd.services.loki = waitForNetwork;
+    systemd.services.loki = mkMerge [
+      waitForNetwork
+      {
+        serviceConfig = {
+          MemoryHigh = "1536M";
+          MemoryMax = "2G";
+          MemorySwapMax = 0;
+        };
+      }
+    ];
 
     ${namespace}.services.storage.impermanence.folders = [
       (mkPersistDir config "loki" dataDir "700")
